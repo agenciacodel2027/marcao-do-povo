@@ -169,14 +169,14 @@
     }
     function tocarCena() {
       if (!ligado || !A) return; var h = A.currentTime, p = function (n, v) { N[n].gain.setTargetAtTime(v, h, .12); };
-      p("caminhao", som.caminhao * .2); ["fusca", "caminhoneta", "onibus"].forEach(function (n) { p(n, som.qual === n ? som.estrada * .42 : 0); }); p("agua", som.agua * .3); p("radio", som.radio * (h < (prox.sint || 0) ? .12 : 1.5)); if (N.el) { if (som.radio && N.el.paused) { sintonia(h); prox.sint = h + 1.6; var pl = N.el.play(); if (pl && pl.catch) pl.catch(function () {}); } else if (!som.radio && !N.el.paused && h > (prox.rd || 0)) { N.el.pause(); N.el.currentTime = 0; } if (som.radio) prox.rd = h + 1; } p("vento", .05 + (1 - som.dia) * .03);
+      p("caminhao", som.caminhao * .13); ["fusca", "caminhoneta", "onibus"].forEach(function (n) { p(n, som.qual === n ? som.estrada * .42 : 0); }); p("agua", som.agua * .2); p("radio", som.radio * (h < (prox.sint || 0) ? .12 : 1.5)); if (N.el) { if (som.radio && N.el.paused) { sintonia(h); prox.sint = h + 1.6; var pl = N.el.play(); if (pl && pl.catch) pl.catch(function () {}); } else if (!som.radio && !N.el.paused && h > (prox.rd || 0)) { N.el.pause(); N.el.currentTime = 0; } if (som.radio) prox.rd = h + 1; } p("vento", .05 + (1 - som.dia) * .03);
       if (som.dia > .5 && h > (prox.ave || 0)) { var b = 2400 + Math.random() * 1500, n = 2 + Math.floor(Math.random() * 4), e = .08 + Math.random() * .05; for (var i = 0; i < n; i++) bip("sine", b * (1 + Math.random() * .12), b * (i % 2 ? 1.3 : .82), h + i * e, e * .8, .05); prox.ave = h + .5 + Math.random() * 1.8; }
       if (som.grilo && h > (prox.grilo || 0)) { for (i = 0; i < 4; i++) bip("sine", 4350, 4400, h + i * .042, .034, .06); prox.grilo = h + .42 + Math.random() * .12; }
       if (som.serie && h > (prox.serie || 0)) { var ns = prox.ns = (prox.ns || 0) % 9 + 1, de = 1750 - ns * 55; bip("sawtooth", de, de * .6, h, .16, .13, 1500); bip("square", de * 1.02, de * .62, h + .03, .12, .04, 2100); prox.serie = h + .27 - ns * .012; }
       if (som.passo && h > (prox.passo || 0)) { bip("triangle", 150, 70, h, .06, .22, 260); prox.passo = h + som.passo; }
       if (som.cava && h > (prox.cava || 0)) { var rc = ruido(), fc = filtro("bandpass", 1500 + Math.random() * 900, 1.2), gc2 = ganho(0); rc.connect(fc); fc.connect(gc2); gc2.gain.setValueAtTime(.3, h); gc2.gain.exponentialRampToValueAtTime(.001, h + .09); rc.stop(h + .1); prox.cava = h + .11; }
       if (som.sino && h > (prox.sino || 0)) { bip("sine", 1320, 1318, h, .5, .035); bip("sine", 3560, 3550, h, .22, .012); prox.sino = h + .36; }
-      if (som.re && h > (prox.re || 0)) { bip("sine", 980, 985, h, .26, .035); prox.re = h + .62; }
+      if (som.re && h > (prox.re || 0)) { bip("sine", 980, 985, h, .26, .012); prox.re = h + .62; }
       if (som.late && h > (prox.late || 0)) { auAu(h, 1); auAu(h + .26, .93); prox.late = h + 1.1; }
     }
     function ligarSom(sim) { if (sim && !A) { try { preparar(); } catch (e) { return false; } } ligado = !!sim; if (A) { if (sim) A.resume(); N.geral.gain.setTargetAtTime(sim ? .8 : 0, A.currentTime, .15); if (!sim && N.el) N.el.pause(); } return ligado; }
