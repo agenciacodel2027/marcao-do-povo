@@ -1,0 +1,650 @@
+{
+  "marca": {
+    "nome": "Marcão",
+    "sobrenome": "do Povo",
+    "slogan": "O barulho que gera resultado.",
+    "bordoes": [
+      "TMJ",
+      "Vamo pra cima!",
+      "Eu sou povo",
+      "Sem mandato. Com o povo.",
+      "Coromandel é o meu lugar"
+    ],
+    "musica": "som/trilha-viola-1min.mp3",
+    "site": "www.omarcaodopovo.com.br",
+    "musica2": "som/jingle-marcao-do-povo.mp3",
+    "musica3": "som/jingle-2.mp3"
+  },
+  "banners": [
+    {
+      "etiqueta": "Coromandel · Cerrado Mineiro",
+      "titulo": "Homem simples do cerrado. Luta que vira resultado.",
+      "texto": "Do picolé na rua ao trabalho por Coromandel. Ninguém me entregou nada, e tudo que conquistei foi com o povo do lado.",
+      "video": "",
+      "foto": "img/marcao-estrada.jpg",
+      "botao": "Acompanhe a luta",
+      "link": "#lutas",
+      "numero": "",
+      "numero_texto": ""
+    },
+    {
+      "etiqueta": "LMG-738 · Serra do Douradinho",
+      "titulo": "R$ 1,99 milhão para o asfalto.",
+      "texto": "Emenda já na conta e projeto autorizado pelo DER. A estrada de barro virou luta, e a luta virou resultado.",
+      "video": "",
+      "foto": "img/lmg738-faixa.jpg",
+      "botao": "Ver as lutas",
+      "link": "#lutas"
+    },
+    {
+      "etiqueta": "Homem simples, trabalhador",
+      "titulo": "De chapéu e enxada no cerrado mineiro.",
+      "texto": "Vendeu picolé, foi vendedor, foi soldado. Nunca teve vergonha de trabalho.",
+      "video": "",
+      "foto": "img/marcao-enxada.jpg",
+      "botao": "Quem é o Marcão",
+      "link": "#quem"
+    },
+    {
+      "etiqueta": "BR-365",
+      "titulo": "Pedágio sem obra, não.",
+      "texto": "11 dias depois do ato na beira da rodovia, o edital do pedágio caiu.",
+      "video": "",
+      "foto": "img/marcao-entrevista.jpg",
+      "botao": "Ver as lutas",
+      "link": "#lutas"
+    },
+    {
+      "etiqueta": "Fala comigo",
+      "titulo": "Qual é o problema do seu bairro?",
+      "texto": "Conta aqui. O Marcão vai lá, mostra e cobra.",
+      "video": "",
+      "foto": "img/marcao-coromandel.jpg",
+      "botao": "Mandar meu pedido",
+      "link": "#canal"
+    }
+  ],
+  "abertura": {
+    "selo": "Coromandel · Cerrado Mineiro",
+    "titulo1": "Do picolé",
+    "titulo2": "ao governo",
+    "titulo3": "de Minas.",
+    "frase": "Ninguém me entregou nada. Eu conquistei. E tudo que conquistei foi com o povo do lado.",
+    "video": "video/abertura.mp4",
+    "foto": "img/marcao-estrada.jpg"
+  },
+  "valores": {
+    "titulo": "Quem é *o Marcão.*",
+    "intro": "Homem simples e trabalhador do cerrado mineiro. Leve no jeito, firme na luta.",
+    "itens": [
+      {
+        "icone": "medalha",
+        "titulo": "Preparado",
+        "texto": "Graduado em Segurança Pública pela Escola Superior de Soldados da PM de São Paulo, com especialização em Infantaria. O curso foi em Araçatuba, em 2012. Esteve na Cavalaria e em outras unidades e cuidou das relações públicas. Depois, empresário de comunicação.",
+        "foto": ""
+      },
+      {
+        "icone": "escudo",
+        "titulo": "Homem de fibra",
+        "texto": "Estrada de barro, beira de rodovia, Brasília. Vai até o fim pelo que é de Coromandel.",
+        "foto": ""
+      },
+      {
+        "icone": "enxada",
+        "titulo": "Trabalhador",
+        "texto": "Começou com o isopor de picolé no ombro. Foi vendedor de loja de eletrodomésticos. Nunca teve vergonha de trabalho.",
+        "foto": ""
+      },
+      {
+        "icone": "raiz",
+        "titulo": "Raiz em Coromandel",
+        "texto": "Ficou quatro anos e meio na PM em São Paulo e voltou. Queria criar a família aqui.",
+        "foto": ""
+      },
+      {
+        "icone": "coracao",
+        "titulo": "Pai de meninas",
+        "texto": "Pai da Alice e da Luísa. É por elas que ele não sai da estrada.",
+        "foto": ""
+      },
+      {
+        "icone": "aliancas",
+        "titulo": "Esposo dedicado",
+        "texto": "Ao lado da Kênia em cada passo. Família em primeiro lugar.",
+        "foto": ""
+      }
+    ]
+  },
+  "numeros": [
+    {
+      "prefixo": "R$ ",
+      "valor": "1,99",
+      "sufixo": " mi",
+      "rotulo": "de emenda já na conta para o asfalto da LMG-738"
+    },
+    {
+      "prefixo": "R$ ",
+      "valor": "4",
+      "sufixo": " mi",
+      "rotulo": "anunciados junto com o senador Cleitinho"
+    },
+    {
+      "prefixo": "",
+      "valor": "11",
+      "sufixo": " dias",
+      "rotulo": "depois do ato, o edital do pedágio da BR-365 caiu"
+    },
+    {
+      "prefixo": "",
+      "valor": "4",
+      "sufixo": "",
+      "rotulo": "rodovias na luta: LMG-738, BR-365, MG-188 e BR-352"
+    }
+  ],
+  "povo": {
+    "titulo": "Lado a lado com o povo.",
+    "texto": "Na estrada de barro, na beira da rodovia, na comunidade. É ali que a luta acontece, olho no olho.",
+    "fotos": [
+      {
+        "foto": "img/vida/com-o-povo-ato.jpg",
+        "legenda": "Com o povo"
+      },
+      {
+        "foto": "img/marcao-coromandel.jpg",
+        "legenda": "",
+        "foco": "50% 92%"
+      },
+      {
+        "foto": "img/marcao-obra.jpg",
+        "legenda": ""
+      }
+    ]
+  },
+  "historia": {
+    "titulo": "Do picolé na rua *ao Marcão do Povo.*",
+    "foto": "img/marcao-com-o-povo.jpg",
+    "legenda_foto": "Olho no olho. Do jeito que sempre foi.",
+    "paragrafos": [
+      "Nasceu em 23 de abril de 1986, na Casa de Saúde de Coromandel. Menino daqui, em 1994 estudava na escola da Dona Albinha, na Rua Clarindo Goulart. Antes de qualquer gabinete, teve isopor no ombro: vendeu picolé na rua, debaixo de sol, e foi vender até na romaria, em Romaria. Depois, foi vendedor de loja de eletrodomésticos. Foi no balcão e na rua que aprendeu a conversar com todo mundo, a ouvir e a não ter vergonha de trabalho.",
+      "É filho do Sargento José Antônio, que passou 31 anos na segurança pública de Coromandel e hoje é cadeirante. De casa vieram duas lições que ele carrega até hoje: farda, palavra e serviço ao povo. E saber bem o que é passar dificuldade.",
+      "Seguiu o exemplo do pai. Passou no concurso da Polícia Militar de São Paulo e ficou quatro anos e meio na farda, de 2012 a 2016: fez o curso de soldados em Araçatuba, no CPI-10, serviu na 3ª Companhia do 3º BPM/M, na capital, depois no 12º BPM/M, na Cavalaria, no Regimento 9 de Julho, e, por fim, em Franca, atuando em Igarapava. Também cuidou das relações públicas da corporação na Zona Sul.",
+      "Em 2016, pediu para sair: ele e a Kênia queriam ter filhos e escolheram voltar para casa, perto das raízes. Porque Coromandel é o lugar dele.",
+      "Aqui foi assessor de comunicação da Câmara Municipal de Coromandel, de janeiro de 2017 a julho de 2018. Em 2018 passou uma temporada trabalhando na Europa, entre Lisboa e Paris, e voltou de novo. De março a dezembro de 2019 foi assessor de comunicação da Prefeitura de Coromandel. Depois pediu para sair e foi ser assessor do vereador Fernando Breno por quatro anos. Desde setembro de 2025 é Secretário de Governo e Relações Institucionais. Mas quem passa na rua sabe: ele continua o mesmo de sempre.",
+      "Em casa, é o esposo da Kênia e o pai da Alice e da Luísa. É por elas, e por cada família daqui, que ele não sai da estrada."
+    ],
+    "citacao": "Ninguém me entregou nada. Eu conquistei. Eu sou povo.",
+    "marcos": [
+      {
+        "icone": "picole",
+        "titulo": "Vendedor de picolé",
+        "texto": "Rua, sol e romaria. A primeira escola."
+      },
+      {
+        "icone": "escudo",
+        "titulo": "Filho de sargento",
+        "texto": "31 anos do pai na segurança de Coromandel."
+      },
+      {
+        "icone": "estrela",
+        "titulo": "Soldado da PM-SP",
+        "texto": "Araçatuba, 3º BPM/M, 12º BPM/M, Cavalaria 9 de Julho e Franca (Igarapava), de 2012 a 2016."
+      },
+      {
+        "icone": "raiz",
+        "titulo": "De volta às raízes",
+        "texto": "Voltou para criar a família em Coromandel."
+      },
+      {
+        "icone": "chapeu",
+        "titulo": "Marcão do Povo",
+        "texto": "Na estrada, cobrando o que é de Coromandel."
+      }
+    ]
+  },
+  "album": {
+    "titulo": "Álbum *da vida.*",
+    "intro": "Do menino de Coromandel ao homem que vai pra rua cobrar. Foto de verdade, sem enfeite.",
+    "fotos": [
+      {
+        "foto": "img/vida/infancia-pais.jpg",
+        "legenda": "Infância",
+        "fase": "Infância"
+      },
+      {
+        "foto": "img/vida/infancia-sorriso.jpg",
+        "legenda": "Infância",
+        "fase": "Infância"
+      },
+      {
+        "foto": "img/vida/infancia-tv.jpg",
+        "legenda": "Infância",
+        "fase": "Infância"
+      },
+      {
+        "foto": "img/vida/infancia-familia.jpg",
+        "legenda": "Família reunida",
+        "fase": "Infância"
+      },
+      {
+        "foto": "img/vida/casa-brasil-novo.jpg",
+        "legenda": "A primeira casa do Brasil Novo (imagem © Google)",
+        "fase": "Infância"
+      },
+      {
+        "foto": "img/vida/pm-sp.jpg",
+        "legenda": "Regimento 9 de Julho · Polícia Militar de São Paulo",
+        "fase": "Na farda"
+      },
+      {
+        "foto": "img/vida/familia-quatro.jpg",
+        "legenda": "Nós quatro, em Coromandel",
+        "fase": "Família"
+      },
+      {
+        "foto": "img/vida/familia-marcao-alice-coromandel.jpg",
+        "legenda": "Com a Alice",
+        "fase": "Família"
+      },
+      {
+        "foto": "img/vida/familia-kenia-luisa.jpg",
+        "legenda": "Kênia e Luísa",
+        "fase": "Família"
+      },
+      {
+        "foto": "img/vida/familia-marcao-luisa.jpg",
+        "legenda": "O chapéu do pai",
+        "fase": "Família"
+      },
+      {
+        "foto": "img/vida/familia-marcao-alice.jpg",
+        "legenda": "Com a Alice, no parque",
+        "fase": "Família"
+      },
+      {
+        "foto": "img/vida/familia-kenia-morango.jpg",
+        "legenda": "Kênia, na colheita do morango",
+        "fase": "Família"
+      },
+      {
+        "foto": "img/vida/familia-alice-natal.jpg",
+        "legenda": "Alice e a árvore de Natal",
+        "fase": "Família"
+      },
+      {
+        "foto": "img/vida/com-o-povo-ato.jpg",
+        "legenda": "Com o povo",
+        "fase": "Com o povo"
+      },
+      {
+        "foto": "img/marcao-com-o-povo.jpg",
+        "legenda": "Olho no olho",
+        "fase": "Com o povo"
+      },
+      {
+        "foto": "img/lmg738-faixa.jpg",
+        "legenda": "LMG-738",
+        "fase": "Com o povo"
+      },
+      {
+        "foto": "img/marcao-enxada.jpg",
+        "legenda": "Na estrada de barro",
+        "fase": "Com o povo"
+      },
+      {
+        "foto": "img/vida/com-falcao.jpg",
+        "legenda": "Com Falcão",
+        "fase": "Na luta"
+      },
+      {
+        "foto": "img/vida/gabinete-senador.jpg",
+        "legenda": "No gabinete do senador Cleitinho",
+        "fase": "Na luta"
+      },
+      {
+        "foto": "img/vida/gabinete-camisa.jpg",
+        "legenda": "A camisa do movimento da LMG-738",
+        "fase": "Na luta"
+      }
+    ]
+  },
+  "lutas": {
+    "titulo": "O que a luta *já trouxe.*",
+    "intro": "Resultado de quem foi lá, mostrou e cobrou.",
+    "itens": [
+      {
+        "rodovia": "LMG-738 · Serra do Douradinho",
+        "numero": "R$ 1,99 mi",
+        "texto": "de emenda já na conta para o asfalto, com o projeto autorizado pelo DER. E mais R$ 4 milhões anunciados junto com o senador Cleitinho.",
+        "obs": "Luta organizada com a Associação dos Beneficiários da LMG-738.",
+        "foto": "img/lmg738-faixa.jpg",
+        "link": "",
+        "destaque": true
+      },
+      {
+        "rodovia": "BR-365 · Pedágio sem obra, não",
+        "numero": "11 dias",
+        "texto": "depois do ato de 2 de fevereiro de 2026, do trevo de Coromandel a Patos de Minas, o edital do pedágio foi revogado.",
+        "obs": "Cinco amigos na beira da rodovia e o povo junto. Acompanhe o Radar BR-365.",
+        "foto": "img/marcao-entrevista.jpg",
+        "link": "https://movimentobr365.com.br",
+        "destaque": false
+      },
+      {
+        "rodovia": "MG-188 e BR-352",
+        "numero": "Obra na pista",
+        "texto": "A manifestação da MG-188 trouxe a ordem de serviço do recapeamento. Na BR-352, o DNIT fez o tapa-buraco da Abadia até o trevo.",
+        "obs": "E o pedido de incluir a BR-352 no PAC foi entregue ao ministro dos Transportes.",
+        "foto": "img/marcao-obra.jpg",
+        "link": "",
+        "destaque": false
+      }
+    ]
+  },
+  "videos": {
+    "titulo": "Assista e *compartilhe.*",
+    "itens": [
+      {
+        "titulo": "Visto de cima: o documentário",
+        "arquivo": "video/documentario.mp4",
+        "capa": "img/capa-documentario.jpg"
+      },
+      {
+        "titulo": "Marcão do Povo: o clipe",
+        "arquivo": "video/jingle-povo.mp4",
+        "capa": "img/capa-jingle-povo.jpg"
+      },
+      {
+        "titulo": "Coromandel é o meu lugar",
+        "arquivo": "video/jingle-2.mp4",
+        "capa": "img/capa-jingle-2.jpg"
+      }
+    ]
+  },
+  "reconhece": {
+    "titulo": "Quem conhece, *reconhece.*",
+    "itens": [
+      {
+        "tipo": "citacao",
+        "texto": "Cleitinho e Falcão têm um líder aqui na região. Pode procurar o Marcão.",
+        "autor": "Falcão",
+        "cargo": "vice-governador eleito de Minas Gerais",
+        "mostrar": true,
+        "foto": "img/vida/com-falcao.jpg",
+        "foco": "50% 12%"
+      },
+      {
+        "tipo": "citacao",
+        "texto": "O Marcão é um profissional dedicado, diferenciado e que tem nos ajudado muito.",
+        "autor": "Fernando Breno",
+        "cargo": "então prefeito, na inauguração do pórtico, 30/01/2025",
+        "mostrar": true
+      },
+      {
+        "tipo": "citacao",
+        "texto": "Podem gostar ou não gostar, mas ele sabe fazer o trabalho.",
+        "autor": "Juninho Nacif",
+        "cargo": "vereador, na tribuna da Câmara de Coromandel, 04/08/2025",
+        "mostrar": true
+      },
+      {
+        "tipo": "citacao",
+        "texto": "Se tivesse uma palavra para definir você, Marcão, seria resiliência.",
+        "autor": "Juninho Nacif",
+        "cargo": "vereador, em homenagem ao Marcão",
+        "mostrar": true
+      },
+      {
+        "tipo": "citacao",
+        "texto": "Parabéns, Marcão, por ter liderado esse movimento de 2 de fevereiro ali na BR-365 junto à MG-188.",
+        "autor": "Igor Santos",
+        "cargo": "deputado federal eleito (na época prefeito de Paracatu), vídeo de 08/02/2026",
+        "mostrar": true
+      },
+      {
+        "tipo": "mocao",
+        "texto": "Em reconhecimento à sua liderança e dedicação em defesa dos interesses do povo de Coromandel.",
+        "autor": "Câmara Municipal de Coromandel",
+        "cargo": "Moção de Aplauso, da vereadora Lessia Painha",
+        "mostrar": true
+      },
+      {
+        "tipo": "mocao",
+        "texto": "O nosso amigo Marcão, um dos idealizadores e um dos que fez a frente da mobilização Pedágio Sem Obra Não. Para nós é muito orgulho passar para o Marcão essa moção de aplausos.",
+        "autor": "Câmara Municipal de Patrocínio",
+        "cargo": "Moção de Aplausos, indicação do vereador Paulinho Peuca",
+        "mostrar": true
+      }
+    ]
+  },
+  "canal": {
+    "titulo": "Qual é o problema *do seu bairro?*",
+    "texto": "Rua, ônibus, posto de saúde, estrada da roça. Conta aqui. O Marcão vai lá, mostra e cobra.",
+    "whatsapp": "34997211050",
+    "mensagem_whatsapp": "Oi, Marcão! Quero falar do meu bairro:",
+    "foto": "img/marcao-coromandel.jpg",
+    "formulario_ativo": true,
+    "foco": "58% 96%",
+    "assuntos": [
+      "Rua ou buraco",
+      "Ônibus",
+      "Saúde",
+      "Estrada da roça",
+      "Outro assunto"
+    ]
+  },
+  "redes": {
+    "instagram": "https://www.instagram.com/omarcaobr/",
+    "facebook": "",
+    "tiktok": "",
+    "youtube": "",
+    "kwai": "",
+    "x": "",
+    "canal_whatsapp": ""
+  },
+  "rodape": {
+    "aviso_legal": "Página pessoal de Marcos Antônio Pereira de Oliveira, o Marcão do Povo. Coromandel, Minas Gerais.",
+    "privacidade": "Os dados enviados no formulário (nome, bairro, WhatsApp e mensagem) servem só para o Marcão entender e cobrar o problema do seu bairro e, se você autorizar, falar com você. Não são vendidos nem repassados. Para pedir a exclusão dos seus dados, mande uma mensagem pelo Instagram @omarcaobr."
+  },
+  "time": {
+    "titulo": "Entre pro time *do Marcão.*",
+    "texto": "Quem quer Coromandel melhor não fica parado. Deixa seu nome e o seu bairro: a gente se organiza junto, bairro por bairro.",
+    "opcoes": [
+      "Quero levar o Marcão no meu bairro",
+      "Quero ajudar a divulgar nas redes",
+      "Quero receber as novidades no WhatsApp",
+      "Quero ajudar a fiscalizar e mostrar os problemas"
+    ],
+    "ativo": true,
+    "grupo_link": "https://chat.whatsapp.com/LNqHYm6I5wD0oGUDbnu73h",
+    "grupo_nome": "Time do Marcão do Povo"
+  },
+  "guia": {
+    "titulo": "O que te trouxe aqui?",
+    "opcoes": [
+      {
+        "texto": "Tenho um problema no meu bairro",
+        "link": "#canal",
+        "icone": "balao"
+      },
+      {
+        "texto": "Quero conhecer o Marcão",
+        "link": "#capitulos",
+        "icone": "chapeu"
+      },
+      {
+        "texto": "Quero ver os resultados",
+        "link": "#lutas",
+        "icone": "estrada"
+      },
+      {
+        "texto": "Fazer minha foto com a marca",
+        "link": "#eusoupovo",
+        "icone": "foto"
+      },
+      {
+        "texto": "Quero ajudar",
+        "link": "#time",
+        "icone": "maos"
+      }
+    ]
+  },
+  "capitulos": [
+    {
+      "arte": "casa",
+      "titulo": "A primeira casa *do Brasil Novo.*",
+      "texto": "Em volta, só cerrado, seriema e tatu. Foram os primeiros moradores do bairro: mais de um ano com água de caminhão-pipa e sem luz elétrica. Ele ia a pé para a escola, voltava e corria para o mato atrás dos tatus. De noite, era lamparina. Ele e o pai sentavam do lado de fora para ouvir no rádio de pilha o programa Eu de Cá, Você de Lá. A casa continua lá até hoje.",
+      "foto": "img/vida/casa-brasil-novo.jpg",
+      "alt": "A casa da família do Marcão no bairro Brasil Novo, em Coromandel",
+      "legenda": "A nossa casa, hoje",
+      "credito": "Imagem © Google, dezembro de 2024",
+      "selo": "PRIMEIRO MORADOR ◆ BRASIL NOVO",
+      "selo_meio": "Marcão",
+      "selo_baixo": "do Povo"
+    },
+    {
+      "titulo": "Antes do gabinete, *teve isopor no ombro.*",
+      "texto": "Vendeu picolé na rua, debaixo de sol. Foi ali que aprendeu a conversar com todo mundo, a ouvir e a não ter vergonha de trabalho.",
+      "foto": "img/vida/infancia-pais.jpg",
+      "foco": "40% 45%",
+      "alt": "Foto antiga da família do Marcão",
+      "estilo": "antiga"
+    },
+    {
+      "arte": "carteira",
+      "titulo": "Aos 18, *a primeira carteira assinada.*",
+      "texto": "Safrista no terreirão de café, em julho de 2004. Depois veio o balcão da loja, a farda e a comunicação. Trabalho nunca faltou.",
+      "foto": "",
+      "carteira": {
+        "titulo": "Registro de quem trabalha",
+        "dados": [
+          "Nome: Marcos Antônio, o Marcão",
+          "Nascido em: 23 de abril de 1986",
+          "Lugar: Coromandel, Minas Gerais",
+          "Profissão: trabalhador"
+        ],
+        "registros": [
+          {
+            "ano": "2004",
+            "texto": "Safrista no terreirão de café"
+          },
+          {
+            "ano": "2004",
+            "texto": "Vendedor de loja"
+          },
+          {
+            "ano": "2009",
+            "texto": "Gerente comercial"
+          },
+          {
+            "ano": "2012",
+            "texto": "Soldado da PM de São Paulo"
+          },
+          {
+            "ano": "2017",
+            "texto": "Assessor de comunicação"
+          }
+        ],
+        "carimbo": "PRIMEIRA CARTEIRA ASSINADA",
+        "carimbo_meio": "20 JUL",
+        "carimbo_baixo": "2004",
+        "nota": "Arte feita com os dados da Carteira de Trabalho Digital do Marcão. Não é um documento."
+      }
+    },
+    {
+      "titulo": "Foi para longe. *Voltou pela família.*",
+      "texto": "Foram quatro anos e meio na Polícia Militar de São Paulo. Em 2016, ele e a Kênia queriam ter filhos e escolheram voltar para casa. Porque Coromandel é o lugar dele.",
+      "foto": ""
+    },
+    {
+      "titulo": "A estrada era barro. *Ele foi lá e mostrou.*",
+      "texto": "Tudo começou com um vídeo, em 9 de janeiro de 2025. Sem esperar convite, com o pé na terra.",
+      "foto": "img/marcao-enxada.jpg",
+      "foco": "50% 40%"
+    },
+    {
+      "titulo": "E aí o povo *veio junto.*",
+      "texto": "Reuniões nas comunidades, atos na beira da rodovia, cobranças até Brasília. Olho no olho, lado a lado.",
+      "foto": "img/vida/com-o-povo-ato.jpg",
+      "foco": "50% 36%"
+    },
+    {
+      "arte": "mural",
+      "titulo": "E a voz de Coromandel *chegou longe.*",
+      "texto": "O pedido do asfalto da LMG-738 foi levado ao gabinete do senador Cleitinho, que vestiu a camisa do movimento. E Falcão gravou: pode procurar o Marcão.",
+      "foto": "",
+      "fotos": [
+        {
+          "foto": "img/vida/gabinete-senador.jpg",
+          "legenda": "No gabinete do senador Cleitinho",
+          "foco": "60% 40%"
+        },
+        {
+          "foto": "img/vida/com-falcao.jpg",
+          "legenda": "Com Falcão",
+          "foco": "50% 20%"
+        },
+        {
+          "foto": "img/vida/gabinete-camisa.jpg",
+          "legenda": "A camisa do movimento",
+          "foco": "50% 30%"
+        }
+      ]
+    },
+    {
+      "arte": "familia",
+      "titulo": "E no fim do dia, *a família.*",
+      "texto": "Esposo da Kênia. Pai da Alice e da Luísa. É por elas, e por cada família daqui, que ele não sai da estrada.",
+      "foto": "",
+      "fotos": [
+        {
+          "foto": "img/vida/familia-quatro.jpg",
+          "legenda": "Nós quatro, em Coromandel",
+          "alt": "Marcão, Kênia, Alice e Luísa no gramado em frente ao letreiro Eu amo Coromandel",
+          "foco": "45% 50%"
+        },
+        {
+          "foto": "img/vida/familia-kenia-luisa.jpg",
+          "legenda": "Kênia e Luísa",
+          "alt": "Kênia abraçada com a filha Luísa na lavoura de morango, as duas sorrindo",
+          "foco": "60% 50%"
+        },
+        {
+          "foto": "img/vida/familia-marcao-alice-coromandel.jpg",
+          "legenda": "Com a Alice",
+          "alt": "Marcão abraçado com a filha Alice em frente ao letreiro de Coromandel",
+          "foco": "40% 40%"
+        },
+        {
+          "foto": "img/vida/familia-marcao-luisa.jpg",
+          "legenda": "Com a Luísa",
+          "alt": "Luísa com o chapéu do Marcão na cabeça, ao lado dele",
+          "foco": "60% 50%"
+        }
+      ]
+    }
+  ],
+  "retrato": {
+    "titulo": "Eu sou povo. E você?",
+    "texto": "Coloque a sua foto, escolha a frase e use no seu perfil.",
+    "frases": [
+      "Eu sou povo",
+      "Coromandel é o meu lugar",
+      "Vamo pra cima!"
+    ]
+  },
+  "cores": {
+    "inicio": "escuro",
+    "guia": "branco",
+    "capitulos": "escuro",
+    "lutas": "escuro",
+    "quem": "branco",
+    "historia": "azul",
+    "album": "gelo",
+    "videos": "escuro",
+    "eusoupovo": "amarelo",
+    "reconhece": "branco",
+    "time": "verde",
+    "canal": "escuro",
+    "rodape": "escuro"
+  }
+}

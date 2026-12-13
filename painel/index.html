@@ -1,0 +1,766 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Painel | Marcão do Povo</title>
+<link rel="icon" href="../img/favicon.svg" type="image/svg+xml">
+<style>
+:root{--fundo:#081733;--marinho:#0a1f44;--azul:#2563eb;--claro:#60a5fa;--grad-a:#93c5fd;--grad-b:#3b82f6;--vidro:rgba(255,255,255,.06);--borda:rgba(255,255,255,.12);--texto:#e8eefc;--apagado:#9fb2d6;--ok:#34d399;--erro:#f87171;--alerta:#fbbf24}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.5 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--texto);background:radial-gradient(1200px 600px at 80% -10%,#16357a 0,transparent 60%),var(--fundo);min-height:100vh}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;margin:0 0 .4em}
+a{color:var(--grad-a)}
+button,input,select,textarea{font:inherit;color:inherit}
+.bandeira{height:4px;background:linear-gradient(90deg,#009c3b 0 33%,#ffdf00 33% 66%,var(--azul) 66%)}
+.chapeu{width:44px;height:25px;color:var(--grad-a)}
+/* entrada */
+.entrada{display:grid;place-items:center;min-height:calc(100vh - 4px);padding:20px}
+.caixa{background:var(--vidro);border:1px solid var(--borda);backdrop-filter:blur(14px);border-radius:22px;padding:32px;width:min(420px,100%)}
+.caixa .chapeu{width:64px;height:36px;display:block;margin-bottom:10px}
+.caixa p{color:var(--apagado);margin:0 0 18px}
+/* campos */
+label{display:block;font-size:.85rem;color:var(--apagado);margin:0 0 14px}
+label>input,label>textarea,label>select{display:block;width:100%;margin-top:5px}
+input,textarea,select{background:rgba(0,0,0,.25);border:1px solid var(--borda);border-radius:10px;padding:10px 12px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--claro);box-shadow:0 0 0 3px rgba(96,165,250,.25)}
+textarea{resize:vertical;min-height:70px}
+select option{background:var(--marinho)}
+.check{display:flex;align-items:center;gap:8px;color:var(--texto)}
+.check input{width:18px;height:18px;margin:0}
+.btn{display:inline-flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:10px 18px;font-weight:700;cursor:pointer;text-decoration:none;background:var(--vidro);border:1px solid var(--borda);color:var(--texto)}
+.btn:hover{border-color:var(--claro)}
+.btn-azul{background:linear-gradient(135deg,var(--grad-b),var(--azul));border-color:transparent;color:#fff}
+.btn-peq{padding:6px 12px;font-size:.82rem}
+.btn-perigo{color:var(--erro)}
+.btn[disabled]{opacity:.5;cursor:default}
+.msg{min-height:1.4em;margin:10px 0 0;font-size:.9rem}
+.msg.erro{color:var(--erro)}.msg.ok{color:var(--ok)}
+/* app */
+.app{display:grid;grid-template-columns:230px 1fr;min-height:calc(100vh - 4px)}
+.lado{border-right:1px solid var(--borda);padding:18px 12px;background:rgba(0,0,0,.18);position:sticky;top:0;height:calc(100vh - 4px);overflow:auto}
+.lado .logo{display:flex;align-items:center;gap:8px;font-weight:800;padding:0 8px 16px}
+.lado .logo b{color:var(--grad-a)}
+.abas button{display:flex;justify-content:space-between;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 12px;cursor:pointer;color:var(--apagado)}
+.abas button:hover{background:var(--vidro);color:var(--texto)}
+.abas button.ativa{background:linear-gradient(135deg,rgba(59,130,246,.35),rgba(37,99,235,.2));color:#fff}
+.abas .sep{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--apagado);opacity:.7;padding:14px 12px 4px}
+.bolinha{background:var(--erro);color:#fff;border-radius:999px;font-size:.72rem;padding:0 7px;font-weight:700}
+.conteudo{padding:0 28px 60px;min-width:0}
+.barra{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0;background:linear-gradient(var(--fundo) 70%,transparent)}
+.barra h1{font-size:1.4rem;margin:0;flex:1}
+.estado{font-size:.85rem;color:var(--apagado)}
+.estado.sujo{color:var(--alerta)}
+.dica{color:var(--apagado);font-size:.9rem;margin:-4px 0 18px}
+.bloco{background:var(--vidro);border:1px solid var(--borda);border-radius:16px;padding:18px;margin-bottom:16px}
+.grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0 14px}
+.item{background:rgba(0,0,0,.2);border:1px solid var(--borda);border-radius:14px;padding:14px;margin-bottom:12px}
+.selo-premium{display:flex;align-items:center;gap:10px;margin:10px 0 14px;padding:10px 12px;border-radius:14px;background:linear-gradient(135deg,#fff3c4,#f2c94c 55%,#c9971c);color:#4a3200;font-weight:800;box-shadow:0 2px 10px rgba(201,151,28,.35),inset 0 1px 0 rgba(255,255,255,.7)}
+.selo-premium small{display:block;font-size:.72rem;font-weight:700;letter-spacing:.04em;opacity:.85}
+.selo-estrela{display:grid;place-items:center;width:34px;height:34px;flex:none;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff7d6,#d4a52a 70%);border:2px solid #fff;color:#7a5200;font-size:1.1rem;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.minhas-redes{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.minhas-redes a{display:block;padding:14px 16px;border-radius:10px;border:1px solid rgba(201,151,28,.45);text-decoration:none;color:inherit;font-weight:600;font-size:.9rem}
+.minhas-redes a:hover{background:rgba(242,201,76,.15)}
+.lembrar{display:flex!important;align-items:center;gap:10px}.lembrar[hidden]{display:none!important}.lembrar input{width:22px!important;height:22px;margin:0}.ajuda-chave{text-align:left;font-size:.92rem;line-height:1.5}.ajuda-chave summary{cursor:pointer;font-weight:700;padding:8px 0}.ajuda-chave ol{padding-left:20px}.ajuda-chave li{margin:6px 0}
+.minhas-redes .vazia{font-size:.8rem;opacity:.7}
+.item-topo{display:flex;align-items:center;gap:6px;margin-bottom:10px}
+.item-topo strong{flex:1;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.midia{display:flex;gap:10px;align-items:flex-start}
+.midia .prev{width:84px;height:84px;border-radius:10px;object-fit:cover;background:rgba(0,0,0,.3);flex:none;border:1px solid var(--borda)}
+.midia .lado-campo{flex:1;min-width:0}
+.midia .botoes{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+/* tabela */
+.tabela{width:100%;border-collapse:collapse;font-size:.9rem}
+.tabela th,.tabela td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--borda);vertical-align:top}
+.tabela th{color:var(--apagado);font-weight:600;font-size:.8rem}
+.tabela td.msg-col{max-width:380px;white-space:pre-wrap;word-break:break-word}
+.st-nova{color:var(--alerta)}.st-andamento{color:var(--claro)}.st-resolvida{color:var(--ok)}
+.filtros{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.arquivos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.arq{background:rgba(0,0,0,.2);border:1px solid var(--borda);border-radius:12px;overflow:hidden;font-size:.78rem}
+.arq img,.arq video{width:100%;height:110px;object-fit:cover;display:block;background:#000}
+.arq .ic-som{height:110px;display:grid;place-items:center;font-size:2rem;color:var(--grad-a)}
+.arq div{padding:8px;word-break:break-all}
+.alerta-lei{border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)}
+.alerta-lei li{margin:4px 0}
+.vazio{color:var(--apagado);text-align:center;padding:30px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--marinho);border:1px solid var(--borda);border-radius:999px;padding:10px 20px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:50}
+[hidden]{display:none!important}
+@media (max-width:820px){
+  .app{grid-template-columns:1fr}
+  .lado{position:static;height:auto;border-right:0;border-bottom:1px solid var(--borda)}
+  .abas{display:flex;overflow-x:auto;gap:4px}
+  .abas button{white-space:nowrap;width:auto}
+  .abas .sep{display:none}
+  .conteudo{padding:0 14px 60px}
+  .tabela thead{display:none}
+  .tabela tr{display:block;border-bottom:1px solid var(--borda);padding:8px 0}
+  .tabela td{display:block;border:0;padding:3px 0}
+}
+</style>
+</head>
+<body>
+<div class="bandeira"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-chapeu" viewBox="0 0 100 60"><path fill="currentColor" d="M6.83 50.01C3.09 46.75 1.26 43.41 1.18 39.83C1.26 32.26 8.26 27.33 15.66 27.33C20.2 27.41 23.78 28.84 25.93 29.88L28.24 31.15C33.25 33.22 39.3 37.68 44.08 40.7C48.06 42.93 51.24 43.89 54.83 43.89C62.39 43.89 67.48 40.54 74.57 34.81C79.5 30.51 83.88 27.89 88.5 27.89C94.23 27.89 98.77 32.26 98.77 37.84C98.77 42.61 95.02 47.79 90.65 49.86C93.43 46.59 95.26 42.61 95.26 38.23C95.26 33.86 92.64 30.67 88.5 30.67C83.88 30.83 80.38 33.38 75.12 37.84C68.92 43.09 62.87 46.83 53.23 46.83L26.57 46.83C20.2 46.99 15.42 48.58 11.68 50.73C13.2 46.59 16.62 42.93 26.97 42.85C34.53 42.85 40.9 44.76 46.79 45.72C40.58 43.57 35.32 39.03 28.96 35.29C24.98 33.06 21 31.23 15.98 31.23C8.26 31.23 4.12 36.64 4.12 42.21C4.12 45 5.24 47.79 6.83 50.01ZM25.93 29.88C28.96 23.51 32.14 17.94 35.32 13.96C37.71 10.77 40.1 8.62 43.84 8.62C48.06 8.62 50.45 11.57 53.63 11.57C56.42 11.57 57.61 9.5 60.48 9.5C64.78 9.5 67.56 14.75 69.55 19.53C71.54 24.7 73.13 29.88 74.57 34.81L73.53 35.93L69.71 35.53C68.36 29.08 65.97 20.32 63.98 15.95C62.79 13.56 61.99 12.52 60.96 12.52C58.81 12.76 57.61 15.63 54.03 15.63C50.05 15.63 46.47 11.49 42.49 11.49C40.1 11.57 38.11 13.56 36.12 16.34C33.33 20.32 30.15 26.69 28.24 31.15ZM40.9 13.64C37.31 17.94 34.53 22.71 32.3 27.57C37.31 23.91 40.5 19.53 40.9 13.64ZM37.71 36.48C48.06 32.66 59.2 33.06 68.68 35.29C60 36.01 51.24 37.2 43.76 38.79Z"/></symbol>
+</svg>
+
+<!-- ENTRADA (criar senha / login) -->
+<div class="entrada" id="telaEntrada" hidden>
+  <form class="caixa" id="formEntrada">
+    <svg class="chapeu"><use href="#i-chapeu"/></svg>
+    <h1 id="entTitulo">Painel do Marcão</h1>
+    <p id="entTexto"></p>
+    <label id="rotSenha">Senha<input type="password" id="senha" autocomplete="current-password" required minlength="8"></label>
+    <label id="rotSenha2" hidden>Repita a senha<input type="password" id="senha2" autocomplete="new-password" minlength="8"></label>
+    <label id="rotLembrar" class="lembrar" hidden><input type="checkbox" id="lembrar"> Lembrar neste aparelho (só no seu)</label>
+    <button class="btn btn-azul" type="submit" id="entBtn">Entrar</button>
+    <p class="msg" id="entMsg" role="status"></p>
+    <details id="ajudaChave" class="ajuda-chave" hidden><summary>Como pegar a chave (só uma vez)</summary>
+      <ol><li>Entre no GitHub e abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">criar chave nova</a>.</li><li>Nome: <b>Painel do site</b>. Validade: a que você quiser.</li><li>Em <b>Repository access</b>, marque <b>Only select repositories</b> e escolha <b id="repoNome"></b>.</li><li>Em <b>Permissions</b>, abra <b>Contents</b> e ponha <b>Read and write</b>.</li><li>Crie, copie a chave e cole aqui. Não mande ela para ninguém.</li></ol></details>
+  </form>
+</div>
+
+<!-- PAINEL -->
+<div class="app" id="telaApp" hidden>
+  <aside class="lado">
+    <div class="logo"><svg class="chapeu"><use href="#i-chapeu"/></svg><span>Painel <b>do Povo</b></span></div>
+    <div class="selo-premium" title="Conta do Marcão: acesso total"><span class="selo-estrela">★</span><span>Marcão<small>Administrador · Premium</small></span></div>
+    <nav class="abas" id="abas"></nav>
+  </aside>
+  <main class="conteudo">
+    <div class="barra">
+      <h1 id="tituloAba"></h1>
+      <span class="estado" id="estado">Tudo salvo</span>
+      <button class="btn btn-azul" id="btnSalvar" type="button" disabled>Salvar no site</button>
+      <a class="btn" href="../" target="_blank" rel="noopener">Ver site</a>
+      <button class="btn" id="btnSair" type="button">Sair</button>
+    </div>
+    <div id="areaAlerta"></div>
+    <div id="area"></div>
+  </main>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="../nuvem.js?v=133"></script>
+<script>
+(function () {
+  "use strict";
+  var nuvem = null; // preenchido quando o site está na internet, sem servidor
+  var $ = function (s, el) { return (el || document).querySelector(s); };
+
+  // ---------- utilidades ----------
+  function el(tag, attrs, filhos) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k === "texto") e.textContent = attrs[k];
+      else if (k === "classe") e.className = attrs[k];
+      else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), attrs[k]);
+      else e.setAttribute(k, attrs[k]);
+    });
+    (filhos || []).forEach(function (f) { if (f) e.appendChild(typeof f === "string" ? document.createTextNode(f) : f); });
+    return e;
+  }
+  function api(metodo, caminho, corpo, cabecalhos) {
+    if (nuvem) return nuvem.api(metodo, caminho, corpo, cabecalhos).catch(function (e) { if (!window.MarcaoNuvem.temChave()) mostrarEntrada(); throw e; });
+    var op = { method: metodo, headers: cabecalhos || {}, credentials: "same-origin" };
+    if (corpo !== undefined) {
+      if (corpo instanceof Blob) op.body = corpo;
+      else { op.body = JSON.stringify(corpo); op.headers["Content-Type"] = "application/json"; }
+    }
+    return fetch(caminho, op).then(function (r) {
+      return r.json().catch(function () { return {}; }).then(function (j) {
+        if (r.status === 401 && caminho !== "../api/login") { mostrarEntrada(); }
+        if (!r.ok) throw new Error((j && j.erro) || "Erro " + r.status);
+        return j;
+      });
+    });
+  }
+  var tTimer;
+  function avisar(t) {
+    var x = $("#toast"); x.textContent = t; x.hidden = false;
+    clearTimeout(tTimer); tTimer = setTimeout(function () { x.hidden = true; }, 2800);
+  }
+  function pega(obj, cam) { return cam.split(".").reduce(function (o, k) { return o == null ? undefined : o[k]; }, obj); }
+  function poe(obj, cam, v) {
+    var ks = cam.split("."), o = obj;
+    for (var i = 0; i < ks.length - 1; i++) { if (o[ks[i]] == null || typeof o[ks[i]] !== "object") o[ks[i]] = {}; o = o[ks[i]]; }
+    o[ks[ks.length - 1]] = v;
+  }
+  function caminhoMidia(v) { v = String(v || ""); return /^(https?:)?\/\//i.test(v) || v.charAt(0) === "/" ? v : "../" + v; }
+  function tipoArq(v) { v = String(v || "").toLowerCase(); return /\.(mp4|webm)$/.test(v) ? "video" : /\.(mp3|m4a|ogg|wav)$/.test(v) ? "som" : "img"; }
+
+  // ---------- estado ----------
+  var dados = null, sujo = false, abaAtual = "abertura", arquivos = [], demandas = [];
+  function marcarSujo() {
+    sujo = true;
+    $("#estado").textContent = "Alterações não salvas";
+    $("#estado").className = "estado sujo";
+    $("#btnSalvar").disabled = false;
+  }
+  function marcarLimpo() {
+    sujo = false;
+    $("#estado").textContent = "Tudo salvo";
+    $("#estado").className = "estado";
+    $("#btnSalvar").disabled = true;
+  }
+  window.addEventListener("beforeunload", function (e) { if (sujo) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------- o que cada aba edita ----------
+  var ICONES = [["picole", "Picolé"], ["escudo", "Escudo"], ["estrela", "Estrela"], ["estrada", "Estrada"], ["chapeu", "Chapéu"], ["medalha", "Medalha"], ["enxada", "Enxada"], ["raiz", "Raiz (árvore)"], ["coracao", "Coração"], ["aliancas", "Alianças"]];
+  var ABAS = [
+    { sep: "Site" },
+    { id: "banners", nome: "Topo do site", dica: "O topo do site: seu nome grande, uma foto sua e uma frase curta. O número forte é opcional. Só o PRIMEIRO da lista aparece; os outros ficam guardados para trocar quando quiser (é só arrastar para cima).",
+      campos: [
+        { c: "banners", t: "lista", r: "Banners", titulo: function (i) { return i.titulo || "Novo banner"; },
+          novo: { etiqueta: "", titulo: "", texto: "", video: "", foto: "", botao: "Saiba mais", link: "#lutas" },
+          campos: [{ linha: [{ c: "etiqueta", r: "Etiqueta (letra pequena)" }, { c: "titulo", r: "Título grande" }] }, { c: "texto", r: "Texto", t: "area" },
+            { c: "foto", r: "Foto", t: "midia" }, { c: "video", r: "Vídeo (opcional, sem som, repete)", t: "midia" },
+            { linha: [{ c: "numero", r: "Número forte (ex.: R$ 1,99 mi). Só com fonte!" }, { c: "numero_texto", r: "O que é esse número" }] },
+            { linha: [{ c: "botao", r: "Texto do botão" }, { c: "link", r: "Para onde vai (#historia, #lutas, #quem, #videos, #canal ou link)" }] }] }
+      ] },
+    { id: "abertura", nome: "Abertura (antiga)", dica: "No site novo, o topo é a aba Banners. Estes campos só valem se voltar para a versão antiga.",
+      campos: [
+        { c: "abertura.selo", r: "Selo (em cima do título)" },
+        { linha: [{ c: "abertura.titulo1", r: "Título, parte 1" }, { c: "abertura.titulo2", r: "Título, parte 2 (fica azul)" }, { c: "abertura.titulo3", r: "Título, parte 3" }] },
+        { c: "abertura.frase", r: "Frase embaixo do título", t: "area" },
+        { c: "abertura.video", r: "Vídeo da abertura (curto, sem som, repete)", t: "midia" },
+        { c: "abertura.foto", r: "Foto (aparece enquanto o vídeo carrega)", t: "midia" }
+      ] },
+    { id: "valores", nome: "Quem é o Marcão", dica: "Os cartões de quem é o Marcão: preparado, homem de fibra, trabalhador, raiz, pai, esposo. A foto é opcional e aparece junto do texto. Foto de farda, só no álbum.",
+      campos: [
+        { c: "valores.titulo", r: "Título" },
+        { c: "valores.intro", r: "Texto de introdução", t: "area" },
+        { c: "valores.itens", t: "lista", r: "Cartões", titulo: function (i) { return i.titulo || "Novo cartão"; },
+          novo: { icone: "estrela", titulo: "", texto: "", foto: "" },
+          campos: [{ c: "titulo", r: "Título" }, { c: "texto", r: "Texto curto", t: "area" }, { c: "foto", r: "Foto (opcional)", t: "midia" }] }
+      ] },
+    { id: "numeros", nome: "Números", dica: "Os números grandes que contam sozinhos. TODO número precisa de fonte (portal, ofício, documento).",
+      campos: [{ c: "numeros", t: "lista", titulo: function (i) { return (i.prefixo || "") + (i.valor || "") + (i.sufixo || "") || "Novo número"; },
+        novo: { prefixo: "", valor: "", sufixo: "", rotulo: "" },
+        campos: [{ linha: [{ c: "prefixo", r: "Antes (ex: R$ )" }, { c: "valor", r: "Número (ex: 1,99)" }, { c: "sufixo", r: "Depois (ex: mi)" }] }, { c: "rotulo", r: "O que significa" }] }] },
+    { id: "historia", nome: "História", dica: "A história do Marcão. Cada parágrafo é uma caixa.",
+      campos: [
+        { c: "historia.titulo", r: "Título" },
+        { c: "historia.foto", r: "Foto", t: "midia" },
+        { c: "historia.legenda_foto", r: "Legenda da foto" },
+        { c: "historia.paragrafos", r: "Parágrafos", t: "textos", novoTexto: "Novo parágrafo" },
+        { c: "historia.citacao", r: "Frase em destaque", t: "area" },
+        { c: "historia.marcos", t: "lista", r: "Marcos da vida", titulo: function (i) { return i.titulo || "Novo marco"; },
+          novo: { icone: "estrela", titulo: "", texto: "" },
+          campos: [{ c: "titulo", r: "Título" }, { c: "texto", r: "Texto curto" }] }
+      ] },
+    { id: "lutas", nome: "Lutas", dica: "O que a luta já trouxe. Marque \"destaque\" no card mais importante.",
+      campos: [
+        { c: "lutas.titulo", r: "Título" },
+        { c: "lutas.intro", r: "Texto de introdução", t: "area" },
+        { c: "lutas.itens", t: "lista", r: "Cards", titulo: function (i) { return i.rodovia || "Novo card"; },
+          novo: { rodovia: "", numero: "", texto: "", obs: "", foto: "", link: "", destaque: false },
+          campos: [{ linha: [{ c: "rodovia", r: "Nome da luta / rodovia" }, { c: "numero", r: "Resultado grande (ex: R$ 1,99 mi)" }] },
+            { c: "texto", r: "Texto", t: "area" }, { c: "obs", r: "Observação (letra menor)" },
+            { c: "foto", r: "Foto", t: "midia" }, { c: "link", r: "Link \"Saiba mais\" (opcional)" }, { c: "destaque", r: "Destaque (card maior)", t: "sim" }] }
+      ] },
+    { id: "guia", nome: "Guia (o que te trouxe aqui?)", dica: "Os botões que levam a pessoa direto aonde ela quer. Destinos: #canal, #capitulos, #lutas, #time, #historia, #videos, #album, #eusoupovo.",
+      campos: [
+        { c: "guia.titulo", r: "Pergunta" },
+        { c: "guia.opcoes", t: "lista", r: "Botões", titulo: function (i) { return i.texto || "Novo botão"; },
+          novo: { texto: "", link: "#canal" },
+          campos: [{ linha: [{ c: "texto", r: "Texto do botão" }, { c: "link", r: "Para onde vai" }] }] }
+      ] },
+    { id: "capitulos", nome: "A caminhada (capítulos)", dica: "A sua história em capítulos, um por tela. Frase curta e verdadeira. O que ficar entre *asteriscos* aparece dourado. Sem foto, o capítulo vira só a frase grande. A casa riscada, a carteira de trabalho e o mural de fotos têm arte própria: aqui você muda a frase e o texto deles. Foto de farda, só no álbum.",
+      campos: [
+        { c: "capitulos", t: "lista", r: "Capítulos", titulo: function (i) { return (i.titulo || "Novo capítulo").replace(/\*/g, ""); },
+          novo: { titulo: "", texto: "", foto: "" },
+          campos: [{ c: "titulo", r: "Frase grande" }, { c: "texto", r: "Texto curto", t: "area" }, { c: "foto", r: "Foto (opcional)", t: "midia" }] }
+      ] },
+    { id: "album", nome: "Álbum da vida", dica: "Fotos da vida do Marcão (infância, família, luta). Foto de farda: só da PM de SP, só aqui no álbum e com revisão do jurídico (Lei 9.504, art. 40). Foto da PM de MG: nunca. Nunca número da casa. A \"Fase\" vira botão de filtro no site. Legenda só com o que é certo.",
+      campos: [
+        { c: "album.titulo", r: "Título" },
+        { c: "album.intro", r: "Texto curto", t: "area" },
+        { c: "album.fotos", t: "lista", r: "Fotos", titulo: function (i) { return (i.fase ? i.fase + ": " : "") + (i.legenda || i.foto || "Nova foto"); },
+          novo: { foto: "", legenda: "", fase: "" },
+          campos: [{ c: "foto", r: "Foto", t: "midia" }, { linha: [{ c: "legenda", r: "Legenda" }, { c: "fase", r: "Fase (ex: Infância, Família, Com o povo)" }] }] }
+      ] },
+    { id: "time", nome: "Entre pro time", dica: "Cadastro de quem quer ajudar. Chega na aba Pedidos do povo marcado [Entrou pro time].",
+      campos: [
+        { c: "time.titulo", r: "Título" },
+        { c: "time.texto", r: "Texto", t: "area" },
+        { c: "time.opcoes", t: "textos", r: "Opções de ajuda", novoTexto: "Nova opção", curto: true },
+        { c: "time.grupo_nome", r: "Nome do grupo do WhatsApp" },
+        { c: "time.grupo_link", r: "Link do grupo do WhatsApp (chat.whatsapp.com/...)" },
+        { c: "time.ativo", r: "Mostrar no site", t: "sim" }
+      ] },
+    { id: "retrato", nome: "Eu sou povo (foto do visitante)", dica: "A pessoa coloca a foto dela e sai com a sua marca, pronta para o perfil. A foto não é enviada para o site. Nada de número nem pedido de voto nas frases.",
+      campos: [
+        { c: "retrato.titulo", r: "Título da seção" },
+        { c: "retrato.texto", r: "Texto" },
+        { c: "retrato.frases", r: "Frases para escolher", t: "textos", novoTexto: "Nova frase", curto: true }
+      ] },
+    { id: "videos", nome: "Vídeos", dica: "Os vídeos estilo reels. Suba o vídeo na aba Arquivos e escolha aqui.",
+      campos: [
+        { c: "videos.titulo", r: "Título da seção" },
+        { c: "videos.itens", t: "lista", r: "Vídeos", titulo: function (i) { return i.titulo || "Novo vídeo"; },
+          novo: { titulo: "", arquivo: "", capa: "" },
+          campos: [{ c: "titulo", r: "Título" }, { c: "arquivo", r: "Vídeo", t: "midia" }, { c: "capa", r: "Capa", t: "midia" }] }
+      ] },
+    { id: "reconhece", nome: "Quem reconhece", dica: "Só frases que a pessoa disse de verdade, com data e onde. Desmarque \"Mostrar\" para esconder sem apagar.",
+      campos: [
+        { c: "reconhece.titulo", r: "Título" },
+        { c: "reconhece.itens", t: "lista", r: "Citações e moções", titulo: function (i) { return (i.mostrar === false ? "(escondida) " : "") + (i.autor || "Nova citação"); },
+          novo: { tipo: "citacao", texto: "", autor: "", cargo: "", mostrar: true },
+          campos: [{ c: "tipo", r: "Tipo", t: "opcoes", opcoes: [["citacao", "Citação"], ["mocao", "Moção oficial"]] },
+            { c: "texto", r: "O que foi dito", t: "area" }, { linha: [{ c: "autor", r: "Quem disse" }, { c: "cargo", r: "Cargo, onde e quando" }] },
+            { c: "foto", r: "Foto com a pessoa (opcional)", t: "midia" },
+            { c: "mostrar", r: "Mostrar no site", t: "sim" }] }
+      ] },
+    { id: "canal", nome: "Fala comigo e redes", dica: "O formulário \"Qual é o problema do seu bairro?\", o WhatsApp e as redes. Rede vazia não aparece no site.",
+      campos: [
+        { c: "canal.titulo", r: "Título" },
+        { c: "canal.texto", r: "Texto", t: "area" },
+        { c: "canal.foto", r: "Foto", t: "midia" },
+        { c: "canal.assuntos", r: "Assuntos do pedido", t: "textos", novoTexto: "Novo assunto", curto: true },
+        { linha: [{ c: "canal.whatsapp", r: "WhatsApp (só números, com DDD)" }, { c: "canal.mensagem_whatsapp", r: "Mensagem pronta do WhatsApp" }] },
+        { c: "canal.formulario_ativo", r: "Formulário ligado", t: "sim" },
+        { titulo: "Redes sociais (link completo)" },
+        { linha: [{ c: "redes.instagram", r: "Instagram" }, { c: "redes.facebook", r: "Facebook" }, { c: "redes.tiktok", r: "TikTok" }] },
+        { linha: [{ c: "redes.youtube", r: "YouTube" }, { c: "redes.kwai", r: "Kwai" }, { c: "redes.x", r: "X (Twitter)" }] },
+        { c: "redes.canal_whatsapp", r: "Canal no WhatsApp" }
+      ] },
+    { id: "cores", nome: "Cores do site", dica: "Jeito mais fácil: abra o site e toque em Mudar cores, no canto de baixo. Você vê na hora e salva por lá. Aqui dá para trocar a cor de cada parte; a letra e os botões se ajustam sozinhos.",
+      campos: [
+        { c: "cores.inicio", r: "Abertura", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.guia", r: "O que te trouxe aqui", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.capitulos", r: "A caminhada", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.lutas", r: "As lutas", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.quem", r: "Quem é", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.historia", r: "A história", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.album", r: "Álbum", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.videos", r: "Vídeos", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.eusoupovo", r: "Eu sou povo", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.reconhece", r: "Quem reconhece", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.time", r: "Entre pro time", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.canal", r: "Fala comigo", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] },
+        { c: "cores.rodape", r: "Rodapé", t: "opcoes", opcoes: [["noite","Noite"],["escuro","Azul escuro"],["azul","Azul"],["verde","Verde"],["amarelo","Amarelo"],["gelo","Gelo"],["branco","Branco"]] }
+      ] },
+    { id: "marca", nome: "Marca e bordões", dica: "Nome, slogan e os bordões que rodam na faixa azul.",
+      campos: [
+        { linha: [{ c: "marca.nome", r: "Nome" }, { c: "marca.sobrenome", r: "Sobrenome (fica azul)" }] },
+        { c: "marca.slogan", r: "Slogan" },
+        { c: "marca.musica", r: "Música 1 do site (botão Ouvir a música)", t: "midia" },
+        { c: "marca.musica2", r: "Música 2 (começa quando a primeira acaba)", t: "midia" },
+        { c: "marca.musica3", r: "Música 3 (vem depois da 2)", t: "midia" },
+        { c: "marca.musica4", r: "Música 4", t: "midia" },
+        { c: "marca.musica5", r: "Música 5", t: "midia" },
+        { c: "marca.musica6", r: "Música 6 (depois dela volta para a 1)", t: "midia" },
+        { c: "marca.bordoes", r: "Bordões", t: "textos", novoTexto: "Novo bordão", curto: true },
+        { titulo: "Rodapé" },
+        { c: "rodape.aviso_legal", r: "Aviso legal", t: "area" },
+        { c: "rodape.privacidade", r: "Texto de privacidade (LGPD)", t: "area" }
+      ] },
+    { sep: "Povo" },
+    { id: "redesMarcao", nome: "★ Redes do Marcão", especial: true },
+    { id: "pedidos", nome: "Pedidos do povo", especial: true },
+    { sep: "Sistema" },
+    { id: "arquivos", nome: "Arquivos", especial: true },
+    { id: "backups", nome: "Backups", especial: true }
+  ];
+
+  // ---------- montar campos ----------
+  function campo(def, alvo, base) {
+    // alvo: objeto onde o valor mora; def.c é o caminho dentro dele
+    if (def.titulo && !def.c) return el("h3", { texto: def.titulo, style: "margin-top:10px" });
+    if (def.linha) return el("div", { classe: "grade" }, def.linha.map(function (d) { return campo(d, alvo); }));
+    var v = pega(alvo, def.c);
+    var t = def.t || "texto";
+
+    if (t === "texto" || t === "area") {
+      var inp = el(t === "area" ? "textarea" : "input", t === "area" ? { rows: 3 } : { type: "text" });
+      inp.value = v == null ? "" : String(v);
+      inp.addEventListener("input", function () { poe(alvo, def.c, inp.value); marcarSujo(); if (def.aoMudar) def.aoMudar(); });
+      return el("label", {}, [def.r, inp]);
+    }
+    if (t === "sim") {
+      var cb = el("input", { type: "checkbox" });
+      cb.checked = v !== false && v != null ? !!v : false;
+      cb.addEventListener("change", function () { poe(alvo, def.c, cb.checked); marcarSujo(); if (def.aoMudar) def.aoMudar(); });
+      return el("label", { classe: "check" }, [cb, def.r]);
+    }
+    if (t === "opcoes") {
+      var sel = el("select");
+      def.opcoes.forEach(function (o) { var op = el("option", { value: o[0], texto: o[1] }); if (o[0] === v) op.selected = true; sel.appendChild(op); });
+      sel.addEventListener("change", function () { poe(alvo, def.c, sel.value); marcarSujo(); if (def.aoMudar) def.aoMudar(); });
+      return el("label", {}, [def.r, sel]);
+    }
+    if (t === "midia") return campoMidia(def, alvo, v);
+    if (t === "textos") return campoTextos(def, alvo);
+    if (t === "lista") return campoLista(def, alvo);
+    return el("span");
+  }
+
+  function campoMidia(def, alvo, v) {
+    var wrap = el("div", { classe: "midia" });
+    var prev;
+    function previa(val) {
+      if (prev) prev.remove();
+      var tp = tipoArq(val);
+      if (!val) prev = el("div", { classe: "prev" });
+      else if (tp === "video") { prev = el("video", { classe: "prev", muted: "", preload: "metadata" }); prev.src = caminhoMidia(val); }
+      else if (tp === "som") prev = el("div", { classe: "prev", texto: "♪", style: "display:grid;place-items:center;font-size:2rem" });
+      else { prev = el("img", { classe: "prev", alt: "" }); prev.src = caminhoMidia(val); }
+      wrap.insertBefore(prev, wrap.firstChild);
+    }
+    var inp = el("input", { type: "text", placeholder: "img/foto.jpg" });
+    inp.value = v || "";
+    var lista = el("datalist", { id: "dl-" + Math.random().toString(36).slice(2) });
+    arquivos.forEach(function (a) { lista.appendChild(el("option", { value: a })); });
+    inp.setAttribute("list", lista.id);
+    inp.addEventListener("change", function () { poe(alvo, def.c, inp.value.trim()); marcarSujo(); previa(inp.value.trim()); });
+    var arq = el("input", { type: "file", accept: "image/*,video/*,audio/*", hidden: "" });
+    arq.addEventListener("change", function () {
+      if (!arq.files[0]) return;
+      enviarArquivo(arq.files[0]).then(function (cam) {
+        inp.value = cam; poe(alvo, def.c, cam); marcarSujo(); previa(cam);
+      });
+    });
+    var botoes = el("div", { classe: "botoes" }, [
+      el("button", { type: "button", classe: "btn btn-peq", texto: "Subir do computador/celular", onclick: function () { arq.click(); } }),
+      el("button", { type: "button", classe: "btn btn-peq", texto: "Tirar", onclick: function () { inp.value = ""; poe(alvo, def.c, ""); marcarSujo(); previa(""); } })
+    ]);
+    wrap.appendChild(el("div", { classe: "lado-campo" }, [el("label", { style: "margin:0" }, [def.r, inp]), lista, arq, botoes]));
+    previa(v);
+    return wrap;
+  }
+
+  function botoesOrdem(lista, i, redesenhar) {
+    return [
+      el("button", { type: "button", classe: "btn btn-peq", title: "Subir", texto: "↑", onclick: function () { if (i > 0) { var x = lista.splice(i, 1)[0]; lista.splice(i - 1, 0, x); marcarSujo(); redesenhar(); } } }),
+      el("button", { type: "button", classe: "btn btn-peq", title: "Descer", texto: "↓", onclick: function () { if (i < lista.length - 1) { var x = lista.splice(i, 1)[0]; lista.splice(i + 1, 0, x); marcarSujo(); redesenhar(); } } }),
+      el("button", { type: "button", classe: "btn btn-peq btn-perigo", texto: "Apagar", onclick: function () { if (confirm("Apagar este item?")) { lista.splice(i, 1); marcarSujo(); redesenhar(); } } })
+    ];
+  }
+
+  function campoTextos(def, alvo) {
+    var box = el("div", { classe: "bloco" });
+    function desenhar() {
+      box.textContent = "";
+      var lista = pega(alvo, def.c);
+      if (!Array.isArray(lista)) { lista = []; poe(alvo, def.c, lista); }
+      box.appendChild(el("h3", { texto: def.r }));
+      lista.forEach(function (txt, i) {
+        var inp = el(def.curto ? "input" : "textarea", def.curto ? { type: "text" } : { rows: 3 });
+        inp.value = txt;
+        inp.addEventListener("input", function () { lista[i] = inp.value; marcarSujo(); });
+        var topo = el("div", { classe: "item-topo" }, [el("strong", { texto: (i + 1) + "." })].concat(botoesOrdem(lista, i, desenhar)));
+        box.appendChild(el("div", { classe: "item" }, [topo, inp]));
+        inp.style.width = "100%";
+      });
+      box.appendChild(el("button", { type: "button", classe: "btn", texto: "+ " + def.novoTexto, onclick: function () { lista.push(""); marcarSujo(); desenhar(); } }));
+    }
+    desenhar();
+    return box;
+  }
+
+  function campoLista(def, alvo) {
+    var box = el("div", { classe: "bloco" });
+    function desenhar() {
+      box.textContent = "";
+      var lista = pega(alvo, def.c);
+      if (!Array.isArray(lista)) { lista = []; poe(alvo, def.c, lista); }
+      if (def.r) box.appendChild(el("h3", { texto: def.r }));
+      lista.forEach(function (item, i) {
+        var nome = el("strong", { texto: def.titulo(item) });
+        var atualiza = function () { nome.textContent = def.titulo(item); };
+        var topo = el("div", { classe: "item-topo" }, [nome].concat(botoesOrdem(lista, i, desenhar)));
+        var filhos = def.campos.map(function (d) {
+          var copia = d.linha ? { linha: d.linha.map(function (x) { return Object.assign({}, x, { aoMudar: atualiza }); }) } : Object.assign({}, d, { aoMudar: atualiza });
+          return campo(copia, item);
+        });
+        box.appendChild(el("div", { classe: "item" }, [topo].concat(filhos)));
+      });
+      box.appendChild(el("button", { type: "button", classe: "btn", texto: "+ Adicionar", onclick: function () { lista.push(JSON.parse(JSON.stringify(def.novo))); marcarSujo(); desenhar(); } }));
+    }
+    desenhar();
+    return box;
+  }
+
+  // ---------- envio de arquivo ----------
+  function enviarArquivo(f) {
+    if (f.size > 80 * 1024 * 1024) { avisar("Arquivo grande demais (máximo 80 MB)."); return Promise.reject(); }
+    avisar("Enviando " + f.name + "...");
+    return api("POST", "../api/upload", f, { "X-Nome-Arquivo": encodeURIComponent(f.name) })
+      .then(function (j) { arquivos.push(j.caminho); avisar("Arquivo enviado."); return j.caminho; })
+      .catch(function (e) { avisar(e.message); throw e; });
+  }
+
+  // ---------- alerta da lei (art. 36-A) ----------
+  var PROIBIDO = [
+    [/\bvot(e|em|a[mr]?|ar)\b/i, "pedido de voto (\"vote\", \"votar\")"],
+    [/\bcandidat[oa]\b/i, "a palavra \"candidato\""],
+    [/\bpedido de voto\b/i, "pedido de voto"],
+    [/\b(conto com (o )?seu voto|meu número|número \d{2,5})\b/i, "número ou pedido de voto"],
+    [/\b(eleja|elejam|elege(r)?)\b/i, "pedido para eleger"],
+    [/\b(prefeito|vereador)\s+\d{2,5}\b/i, "número de candidato"],
+    [/pr[ée]-?\s?campanha|\bcampanha\b|\belei[çc][ãa]o\b|36-A|9\.504/i, "menção a campanha, eleição ou lei eleitoral (o site não fala disso)"]
+  ];
+  function textos(o, out) {
+    if (typeof o === "string") out.push(o);
+    else if (Array.isArray(o)) o.forEach(function (x) { textos(x, out); });
+    else if (o && typeof o === "object") Object.keys(o).forEach(function (k) { textos(o[k], out); });
+    return out;
+  }
+  function checarLei() {
+    var achados = [];
+    textos(dados, []).forEach(function (t) {
+      PROIBIDO.forEach(function (p) { var m = t.match(p[0]); if (m) achados.push({ trecho: t.length > 90 ? t.slice(0, 90) + "..." : t, motivo: p[1] }); });
+    });
+    return achados;
+  }
+
+  // ---------- salvar ----------
+  $("#btnSalvar").addEventListener("click", function () {
+    var achados = checarLei();
+    var area = $("#areaAlerta"); area.textContent = "";
+    if (achados.length) {
+      var ul = el("ul");
+      achados.forEach(function (a) { ul.appendChild(el("li", {}, [el("b", { texto: a.motivo + ": " }), a.trecho])); });
+      area.appendChild(el("div", { classe: "bloco alerta-lei" }, [
+        el("h3", { texto: "Atenção à lei eleitoral (art. 36-A)" }),
+        el("p", { texto: "Até 15/08/2028 não pode pedir voto, falar \"candidato\" nem número. Confira estes trechos:" }), ul
+      ]));
+      if (!confirm("Achei trechos que podem dar problema com a lei eleitoral (veja no topo). Salvar mesmo assim?")) return;
+    }
+    var b = this; b.disabled = true;
+    api("POST", "../api/conteudo", dados).then(function () { marcarLimpo(); avisar(nuvem ? "Salvo! O site muda em 1 ou 2 minutos. TMJ!" : "Salvo! O site já mudou. TMJ!"); })
+      .catch(function (e) { b.disabled = false; avisar("Não salvou: " + e.message); });
+  });
+
+  // ---------- abas ----------
+  function desenharAbas() {
+    var nav = $("#abas"); nav.textContent = "";
+    var novas = demandas.filter(function (d) { return d.status === "nova"; }).length;
+    ABAS.forEach(function (a) {
+      if (a.sep) { nav.appendChild(el("div", { classe: "sep", texto: a.sep })); return; }
+      var b = el("button", { type: "button", classe: a.id === abaAtual ? "ativa" : "", onclick: function () { abrir(a.id); } }, [el("span", { texto: a.nome })]);
+      if (a.id === "pedidos" && novas) b.appendChild(el("span", { classe: "bolinha", texto: String(novas) }));
+      nav.appendChild(b);
+    });
+  }
+  function abrir(id) {
+    abaAtual = id;
+    var a = ABAS.filter(function (x) { return x.id === id; })[0];
+    $("#tituloAba").textContent = a.nome;
+    $("#areaAlerta").textContent = "";
+    var area = $("#area"); area.textContent = "";
+    desenharAbas();
+    window.scrollTo(0, 0);
+    if (id === "redesMarcao") return montarMinhasRedes(area);
+    if (id === "pedidos") return abaPedidos(area);
+    if (id === "arquivos") return abaArquivos(area);
+    if (id === "backups") return abaBackups(area);
+    if (a.dica) area.appendChild(el("p", { classe: "dica", texto: a.dica }));
+    var bloco = el("div", { classe: "bloco" });
+    a.campos.forEach(function (d) {
+      var c = campo(d, dados);
+      // listas e textos já vêm em bloco próprio
+      if (d.t === "lista" || d.t === "textos") { area.appendChild(c); } else { bloco.appendChild(c); }
+      if ((d.t === "lista" || d.t === "textos") && bloco.children.length) { area.insertBefore(bloco, c); bloco = el("div", { classe: "bloco" }); }
+    });
+    if (bloco.children.length) area.appendChild(bloco);
+  }
+
+  // ---------- pedidos do povo ----------
+  var filtroSt = "todas";
+  function salvarDemandas() {
+    return api("POST", "../api/demandas", demandas).then(function () { desenharAbas(); })
+      .catch(function (e) { avisar("Não salvou: " + e.message); });
+  }
+  function csvCel(v) {
+    v = String(v == null ? "" : v);
+    if (/^[=+\-@\t\r]/.test(v)) v = "'" + v; // evita fórmula no Excel
+    return '"' + v.replace(/"/g, '""') + '"';
+  }
+  function abaPedidos(area) {
+    if (nuvem) { area.appendChild(el("div", { classe: "bloco", texto: "No site da internet, os pedidos do povo chegam direto no seu WhatsApp, já escritos com nome, bairro e assunto. Assim nenhum dado de ninguém fica guardado em lugar público." })); return; }
+    area.appendChild(el("p", { classe: "dica", texto: "O que o povo mandou pelo formulário do site. Dados pessoais: só para entender e cobrar o problema (LGPD). Se a pessoa pedir, apague." }));
+    var nomes = { nova: "Nova", andamento: "Em andamento", resolvida: "Resolvida" };
+    var filtros = el("div", { classe: "filtros" });
+    ["todas", "nova", "andamento", "resolvida"].forEach(function (f) {
+      var n = f === "todas" ? demandas.length : demandas.filter(function (d) { return d.status === f; }).length;
+      filtros.appendChild(el("button", { type: "button", classe: "btn btn-peq" + (filtroSt === f ? " btn-azul" : ""), texto: (f === "todas" ? "Todas" : nomes[f]) + " (" + n + ")",
+        onclick: function () { filtroSt = f; abrir("pedidos"); } }));
+    });
+    filtros.appendChild(el("span", { style: "flex:1" }));
+    filtros.appendChild(el("button", { type: "button", classe: "btn btn-peq", texto: "Atualizar", onclick: function () { carregarDemandas().then(function () { abrir("pedidos"); }); } }));
+    filtros.appendChild(el("button", { type: "button", classe: "btn btn-peq", texto: "Baixar planilha (CSV)", onclick: function () {
+      var linhas = [["Data", "Tipo", "Nome", "Bairro", "WhatsApp", "Pode chamar", "Mensagem", "Status"].map(csvCel).join(";")];
+      demandas.forEach(function (d) { linhas.push([d.data, d.tipo === "time" ? "time" : "pedido", d.nome, d.bairro, d.whatsapp, d.contato_ok ? "sim" : "não", d.mensagem, nomes[d.status] || d.status].map(csvCel).join(";")); });
+      var blob = new Blob(["﻿" + linhas.join("\r\n")], { type: "text/csv;charset=utf-8" });
+      var a = el("a", { href: URL.createObjectURL(blob), download: "pedidos-do-povo.csv" }); document.body.appendChild(a); a.click(); a.remove();
+    } }));
+    area.appendChild(filtros);
+    var lista = demandas.slice().reverse().filter(function (d) { return filtroSt === "todas" || d.status === filtroSt; });
+    if (!lista.length) { area.appendChild(el("div", { classe: "bloco vazio", texto: "Nenhum pedido aqui ainda." })); return; }
+    var tb = el("tbody");
+    lista.forEach(function (d) {
+      var sel = el("select");
+      Object.keys(nomes).forEach(function (k) { var o = el("option", { value: k, texto: nomes[k] }); if (d.status === k) o.selected = true; sel.appendChild(o); });
+      sel.className = "st-" + d.status;
+      sel.addEventListener("change", function () { d.status = sel.value; sel.className = "st-" + d.status; salvarDemandas().then(function () { avisar("Status atualizado."); }); });
+      var zap = String(d.whatsapp || "").replace(/\D/g, "");
+      var contato = el("td", {}, [d.whatsapp || "-"]);
+      if (zap && d.contato_ok) {
+        if (zap.length <= 11) zap = "55" + zap;
+        contato.appendChild(el("br"));
+        contato.appendChild(el("a", { href: "https://wa.me/" + zap, target: "_blank", rel: "noopener", texto: "Chamar" }));
+      } else if (zap) contato.appendChild(el("div", { texto: "(não autorizou contato)", style: "font-size:.78rem;color:var(--apagado)" }));
+      tb.appendChild(el("tr", {}, [
+        el("td", { texto: d.data || "" }),
+        el("td", {}, [el("b", { texto: d.bairro || "" }), el("br"), d.nome || "(sem nome)"]),
+        el("td", { classe: "msg-col" }, [d.tipo === "time" ? el("b", { texto: "[Entrou pro time] " }) : null, d.mensagem || ""]),
+        contato,
+        el("td", {}, [sel]),
+        el("td", {}, [el("button", { type: "button", classe: "btn btn-peq btn-perigo", texto: "Apagar", onclick: function () {
+          if (!confirm("Apagar de vez o pedido de " + (d.bairro || "") + "? Não tem como desfazer.")) return;
+          demandas.splice(demandas.indexOf(d), 1);
+          salvarDemandas().then(function () { avisar("Pedido apagado."); abrir("pedidos"); });
+        } })])
+      ]));
+    });
+    area.appendChild(el("div", { classe: "bloco", style: "overflow-x:auto" }, [el("table", { classe: "tabela" }, [
+      el("thead", {}, [el("tr", {}, ["Data", "Bairro / nome", "Problema", "WhatsApp", "Status", ""].map(function (t) { return el("th", { texto: t }); }))]), tb])]));
+  }
+
+  // ---------- arquivos ----------
+  function abaArquivos(area) {
+    area.appendChild(el("p", { classe: "dica", texto: "Fotos, vídeos e sons do site. Suba aqui e depois escolha o arquivo na aba certa. Máximo 80 MB por arquivo." }));
+    var arq = el("input", { type: "file", multiple: "", accept: "image/*,video/*,audio/*", hidden: "" });
+    arq.addEventListener("change", function () {
+      var fs = Array.prototype.slice.call(arq.files);
+      fs.reduce(function (p, f) { return p.then(function () { return enviarArquivo(f).catch(function () {}); }); }, Promise.resolve())
+        .then(function () { abrir("arquivos"); });
+    });
+    area.appendChild(el("div", { classe: "bloco" }, [arq, el("button", { type: "button", classe: "btn btn-azul", texto: "Subir arquivos", onclick: function () { arq.click(); } })]));
+    var g = el("div", { classe: "arquivos" });
+    arquivos.forEach(function (a) {
+      var tp = tipoArq(a), m;
+      if (tp === "video") { m = el("video", { preload: "metadata", muted: "" }); m.src = "../" + a; }
+      else if (tp === "som") m = el("div", { classe: "ic-som", texto: "♪" });
+      else { m = el("img", { alt: "", loading: "lazy" }); m.src = "../" + a; }
+      g.appendChild(el("div", { classe: "arq", title: "Clique para copiar o caminho", style: "cursor:pointer", onclick: function () {
+        if (navigator.clipboard) navigator.clipboard.writeText(a).then(function () { avisar("Caminho copiado: " + a); }, function () { avisar(a); });
+        else avisar(a);
+      } }, [m, el("div", { texto: a })]));
+    });
+    area.appendChild(g);
+  }
+
+  // ---------- backups ----------
+  function abaBackups(area) {
+    area.appendChild(el("p", { classe: "dica", texto: "Toda vez que você salva, o painel guarda uma cópia do jeito que estava antes. Se algo der errado, volte para uma cópia." }));
+    var box = el("div", { classe: "bloco", texto: "Carregando..." });
+    area.appendChild(box);
+    api("GET", "../api/backups").then(function (lista) {
+      box.textContent = "";
+      if (!lista.length) { box.appendChild(el("div", { classe: "vazio", texto: "Ainda não tem cópia. Ela aparece depois do primeiro Salvar." })); return; }
+      lista.forEach(function (n) {
+        var m = n.match(/conteudo-(\d{4})(\d{2})(\d{2})-(\d{2})(\d{2})(\d{2})/);
+        var quando = m ? m[3] + "/" + m[2] + "/" + m[1] + " às " + m[4] + ":" + m[5] + ":" + m[6] : n;
+        box.appendChild(el("div", { classe: "item item-topo" }, [el("strong", { texto: "Como estava em " + quando }),
+          el("button", { type: "button", classe: "btn btn-peq", texto: "Voltar para esta", onclick: function () {
+            if (!confirm("Voltar o site para como estava em " + quando + "? (O de agora também fica guardado.)")) return;
+            api("POST", "../api/restaurar", { arquivo: n }).then(function () { return carregarConteudo(); })
+              .then(function () { marcarLimpo(); avisar("Pronto, voltou."); abrir("backups"); })
+              .catch(function (e) { avisar(e.message); });
+          } })]));
+      });
+    }).catch(function (e) { box.textContent = e.message; });
+  }
+
+  // ---------- carregar ----------
+  function carregarConteudo() {
+    if (nuvem) return api("GET", "../api/conteudo").then(function (j) { dados = j; });
+    return fetch("../dados/conteudo.json", { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (j) { dados = j; });
+  }
+  function carregarDemandas() { return api("GET", "../api/demandas").then(function (j) { demandas = Array.isArray(j) ? j : []; }); }
+  function carregarArquivos() { return api("GET", "../api/arquivos").then(function (j) { arquivos = j; }); }
+
+  // Atalhos para abrir as redes (perfil e tela de editar), só para o Premium logado
+  var EDITAR_REDE = {
+    instagram: "https://www.instagram.com/accounts/edit/",
+    facebook: "https://www.facebook.com/settings",
+    tiktok: "https://www.tiktok.com/setting",
+    youtube: "https://studio.youtube.com/",
+    x: "https://x.com/settings/profile"
+  };
+  var NOME_REDE = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", youtube: "YouTube", kwai: "Kwai", x: "X", canal_whatsapp: "Canal do WhatsApp" };
+  function montarMinhasRedes(area) {
+    area.appendChild(el("p", { classe: "dica", texto: "Suas redes num lugar só. \"Abrir\" mostra o perfil; \"Mudar perfil\" abre a tela de editar (foto, bio, link). Para pôr uma rede nova, preencha o endereço na aba \"Fala comigo e redes\" e salve." }));
+    var box = el("div", { classe: "bloco minhas-redes" });
+    area.appendChild(box);
+    var redes = (dados && dados.redes) || {}, tem = false;
+    Object.keys(NOME_REDE).forEach(function (k) {
+      var url = String(redes[k] || "");
+      if (!/^https:\/\//.test(url)) return;
+      tem = true;
+      box.appendChild(el("a", { href: url, target: "_blank", rel: "noopener", texto: "Abrir " + NOME_REDE[k] }));
+      if (EDITAR_REDE[k]) box.appendChild(el("a", { href: EDITAR_REDE[k], target: "_blank", rel: "noopener", texto: "✏️ Mudar perfil do " + NOME_REDE[k] }));
+    });
+    if (!tem) box.appendChild(el("span", { classe: "vazia", texto: "Nenhuma rede preenchida ainda. Use a aba \"Fala comigo e redes\"." }));
+  }
+
+  function iniciarApp() {
+    $("#telaEntrada").hidden = true;
+    Promise.all([carregarConteudo(), carregarDemandas(), carregarArquivos()]).then(function () {
+      $("#telaApp").hidden = false;
+      marcarLimpo();
+      abrir(demandas.some(function (d) { return d.status === "nova"; }) ? "pedidos" : "abertura");
+    }).catch(function (e) { avisar("Erro ao carregar: " + e.message); });
+  }
+
+  // ---------- entrada ----------
+  var criando = false;
+  function mostrarEntrada() {
+    $("#telaApp").hidden = true;
+    $("#telaEntrada").hidden = false;
+    $("#entTitulo").textContent = criando ? "Crie a sua senha" : "Painel do Marcão";
+    $("#entTexto").textContent = criando
+      ? "Primeiro acesso. Crie uma senha forte (pelo menos 8 letras ou números). Só você vai saber. Anote num lugar seguro."
+      : "Digite a sua senha para comandar o site.";
+    $("#rotSenha2").hidden = !criando;
+    $("#senha2").required = criando;
+    $("#senha").autocomplete = criando ? "new-password" : "current-password";
+    $("#entBtn").textContent = criando ? "Criar senha e entrar" : "Entrar";
+    $("#ajudaChave").hidden = $("#rotLembrar").hidden = !nuvem;
+    if (nuvem) { $("#entTexto").textContent = "Cole a sua chave do GitHub. Ela só mexe neste site e fica guardada só no seu aparelho."; $("#rotSenha").firstChild.nodeValue = "Chave do site"; $("#senha").autocomplete = "off"; $("#repoNome").textContent = nuvem.repo; }
+    $("#senha").focus();
+  }
+  $("#formEntrada").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var s = $("#senha").value, msg = $("#entMsg");
+    msg.className = "msg"; msg.textContent = "";
+    if (nuvem) {
+      msg.textContent = "Conferindo...";
+      nuvem.entrar(s, $("#lembrar").checked).then(function () { $("#senha").value = ""; msg.textContent = ""; iniciarApp(); }).catch(function (er) { msg.className = "msg erro"; msg.textContent = er.message; });
+      return;
+    }
+    if (s.length < 8) { msg.className = "msg erro"; msg.textContent = "A senha precisa ter pelo menos 8 caracteres."; return; }
+    if (criando && s !== $("#senha2").value) { msg.className = "msg erro"; msg.textContent = "As duas senhas não estão iguais."; return; }
+    api("POST", criando ? "../api/criar-senha" : "../api/login", { senha: s })
+      .then(function () { $("#senha").value = ""; $("#senha2").value = ""; criando = false; iniciarApp(); })
+      .catch(function (er) { msg.className = "msg erro"; msg.textContent = er.message; });
+  });
+  $("#btnSair").addEventListener("click", function () {
+    if (sujo && !confirm("Tem alteração não salva. Sair mesmo assim?")) return;
+    sujo = false;
+    (nuvem ? api("POST", "../api/sair") : fetch("../api/sair", { method: "POST", credentials: "same-origin" })).then(function () { location.reload(); });
+  });
+
+  function comecar() { return api("GET", "../api/estado").then(function (st) { criando = !st.tem_senha; if (st.logado) iniciarApp(); else mostrarEntrada(); }); }
+  window.MarcaoNuvem.achar("../").then(function (n) { nuvem = n; return comecar(); })
+    .catch(function () { document.body.appendChild(el("p", { classe: "msg erro", texto: "O servidor não respondeu. Ele está ligado? (python servidor.py)" })); });
+})();
+</script>
+</body>
+</html>
