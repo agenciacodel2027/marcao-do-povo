@@ -138,7 +138,7 @@
       });
       var a = N.agua = ganho(0), b1 = filtro("bandpass", 780, .8), b2 = filtro("bandpass", 2300, .6), r = ruido(), l = oscila("sine", 5.3), lg = ganho(260, b1.frequency); r.connect(b1); r.connect(b2); b1.connect(a); b2.connect(ganho(.35, a)); l.connect(lg); l.start();
       // rádio de pilha: toca a moda de viola da marca, com a caixinha apertada e chiado
-      N.radio = ganho(0); try { var el = new Audio("som/radio-de-pilha.mp3"); el.loop = true; N.el = el; var fr = filtro("bandpass", 1250, .75); N.moda = ganho(1, fr); A.createMediaElementSource(el).connect(N.moda); var lo = new Audio("som/radio-locutor.mp3"); N.lo = lo; A.createMediaElementSource(lo).connect(ganho(1.25, fr)); fr.connect(N.radio); var ch = ruido(), chf = filtro("highpass", 2600), chg = ganho(.035, N.radio); ch.connect(chf); chf.connect(chg); } catch (e) {}
+      N.radio = ganho(0); try { var el = new Audio("som/radio-de-pilha.mp3"); el.loop = true; N.el = el; var fr = filtro("bandpass", 1250, .75); A.createMediaElementSource(el).connect(fr); fr.connect(N.radio); var ch = ruido(), chf = filtro("highpass", 2600), chg = ganho(.035, N.radio); ch.connect(chf); chf.connect(chg); } catch (e) {}
       var v = N.vento = ganho(0), fv = filtro("lowpass", 420), lv = oscila("sine", .13), lvg = ganho(160, fv.frequency); ruido().connect(fv); fv.connect(v); lv.connect(lvg); lv.start();
     }
     function bip(tipo, de, ate, ini, dur, vol, q) { var o = oscila(tipo, de), g = ganho(0), f = q ? filtro("bandpass", q, 1.6) : null; o.frequency.setValueAtTime(de, ini); o.frequency.exponentialRampToValueAtTime(ate, ini + dur); g.gain.setValueAtTime(.0001, ini); g.gain.exponentialRampToValueAtTime(vol, ini + dur * .2); g.gain.exponentialRampToValueAtTime(.0001, ini + dur); if (f) { o.connect(f); f.connect(g); } else o.connect(g); o.start(ini); o.stop(ini + dur + .02); }
@@ -169,7 +169,7 @@
     }
     function tocarCena() {
       if (!ligado || !A) return; var h = A.currentTime, p = function (n, v) { N[n].gain.setTargetAtTime(v, h, .12); };
-      p("caminhao", som.caminhao * .2); ["fusca", "caminhoneta", "onibus"].forEach(function (n) { p(n, som.qual === n ? som.estrada * .42 : 0); }); p("agua", som.agua * .3); p("radio", som.radio * (h < (prox.sint || 0) ? .12 : 1.5)); if (N.el) { if (som.radio && N.el.paused) { sintonia(h); prox.sint = h + 1.6; prox.lo = h + 1.5; var pl = N.el.play(); if (pl && pl.catch) pl.catch(function () {}); } else if (!som.radio && !N.el.paused && h > (prox.rd || 0)) { N.el.pause(); N.el.currentTime = 0; } if (som.radio) prox.rd = h + 1; } if (N.lo) { if (som.radio && prox.lo && h > prox.lo) { prox.lo = 0; N.lo.currentTime = 0; N.moda.gain.setTargetAtTime(.12, h, .05); var pf = N.lo.play(); if (pf && pf.catch) pf.catch(function () {}); } if (!som.radio && !N.lo.paused) N.lo.pause(); if (!prox.lo && (N.lo.ended || N.lo.paused)) N.moda.gain.setTargetAtTime(1, h, .4); } p("vento", .05 + (1 - som.dia) * .03);
+      p("caminhao", som.caminhao * .2); ["fusca", "caminhoneta", "onibus"].forEach(function (n) { p(n, som.qual === n ? som.estrada * .42 : 0); }); p("agua", som.agua * .3); p("radio", som.radio * (h < (prox.sint || 0) ? .12 : 1.5)); if (N.el) { if (som.radio && N.el.paused) { sintonia(h); prox.sint = h + 1.6; var pl = N.el.play(); if (pl && pl.catch) pl.catch(function () {}); } else if (!som.radio && !N.el.paused && h > (prox.rd || 0)) { N.el.pause(); N.el.currentTime = 0; } if (som.radio) prox.rd = h + 1; } p("vento", .05 + (1 - som.dia) * .03);
       if (som.dia > .5 && h > (prox.ave || 0)) { var b = 2400 + Math.random() * 1500, n = 2 + Math.floor(Math.random() * 4), e = .08 + Math.random() * .05; for (var i = 0; i < n; i++) bip("sine", b * (1 + Math.random() * .12), b * (i % 2 ? 1.3 : .82), h + i * e, e * .8, .05); prox.ave = h + .5 + Math.random() * 1.8; }
       if (som.grilo && h > (prox.grilo || 0)) { for (i = 0; i < 4; i++) bip("sine", 4350, 4400, h + i * .042, .034, .06); prox.grilo = h + .42 + Math.random() * .12; }
       if (som.serie && h > (prox.serie || 0)) { var ns = prox.ns = (prox.ns || 0) % 9 + 1, de = 1750 - ns * 55; bip("sawtooth", de, de * .6, h, .16, .13, 1500); bip("square", de * 1.02, de * .62, h + .03, .12, .04, 2100); prox.serie = h + .27 - ns * .012; }
@@ -179,7 +179,7 @@
       if (som.re && h > (prox.re || 0)) { bip("sine", 980, 985, h, .26, .035); prox.re = h + .62; }
       if (som.late && h > (prox.late || 0)) { auAu(h, 1); auAu(h + .26, .93); prox.late = h + 1.1; }
     }
-    function ligarSom(sim) { if (sim && !A) { try { preparar(); } catch (e) { return false; } } ligado = !!sim; if (A) { if (sim) A.resume(); N.geral.gain.setTargetAtTime(sim ? .8 : 0, A.currentTime, .15); if (!sim && N.el) { N.el.pause(); if (N.lo) N.lo.pause(); } } return ligado; }
+    function ligarSom(sim) { if (sim && !A) { try { preparar(); } catch (e) { return false; } } ligado = !!sim; if (A) { if (sim) A.resume(); N.geral.gain.setTargetAtTime(sim ? .8 : 0, A.currentTime, .15); if (!sim && N.el) N.el.pause(); } return ligado; }
 
     function arco(t, a, b) { var an = Math.PI * (1 - (t - a) / (b - a)); return [600 + Math.cos(an) * 585, 572 - Math.sin(an) * 462]; }
     function quadro(T) {
@@ -286,7 +286,7 @@
       if (!leve && Math.floor(T * 5) !== sem) { sem = Math.floor(T * 5); tb.setAttribute("seed", sem % 4 + 1); }
     }
     function ligar() { if (ped || parado) return; leve = window.innerWidth < 900 || !window.matchMedia("(hover:hover)").matches; if (leve) tudo.removeAttribute("filter"); else tudo.setAttribute("filter", "url(#tremor)"); ant = performance.now(); ped = requestAnimationFrame(passo); if (ligado) ligarSom(true); }
-    function desligar() { cancelAnimationFrame(ped); ped = 0; if (A) { N.geral.gain.setTargetAtTime(0, A.currentTime, .1); if (N.el) N.el.pause(); if (N.lo) N.lo.pause(); } }
+    function desligar() { cancelAnimationFrame(ped); ped = 0; if (A) { N.geral.gain.setTargetAtTime(0, A.currentTime, .1); if (N.el) N.el.pause(); } }
     function pausar() { parado = !parado; if (parado) desligar(); else ligar(); return parado; }
     quadro(T);
     return { el: s, quadro: quadro, ligar: ligar, desligar: desligar, pausar: pausar, som: ligarSom, comSom: function () { return ligado; }, pular: function (t) { T = t; quadro(t); if (s.aoQuadro) s.aoQuadro(s._noite, s._foco); }, dia: DIA };
