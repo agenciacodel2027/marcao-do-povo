@@ -439,7 +439,7 @@
   function montarTopo(b, marca) {
     var sec = $("#inicio");
     if (!b) { sec.hidden = true; return; }
-    var cena = el("div", "cena"), foto = el("div", "cena-foto");
+    var cena = el("div", "cena"), foto = el("div", "cena-foto" + (b.foto_inteira ? " inteira" : ""));
     if (b.foto) { var fundo = el("div", "cena-fundo"); fundo.style.backgroundImage = 'url("' + encodeURI(url(b.foto)).replace(/"/g, "") + '")'; cena.appendChild(fundo); }
     if (b.video && !calmo) {
       var v = el("video"); v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", "");
