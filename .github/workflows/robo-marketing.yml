@@ -49,10 +49,12 @@ jobs:
           ssh-key: ${{ secrets.SITE_DEPLOY_KEY }}
       - name: Só conferir as chaves (grava nada)
         if: ${{ inputs.so_conferir }}
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
         run: |
           git -C marketing push --dry-run origin HEAD:main && echo "chave do marketing: OK (lê e grava)"
           git -C site push --dry-run origin HEAD:main && echo "chave do site: OK (lê e grava)"
-          test -n "${{ secrets.META_TOKEN }}" && echo "chave da Meta: colada" || echo "chave da Meta: FALTA colar"
+          test -n "$META_TOKEN" && echo "chave da Meta: colada" || echo "chave da Meta: FALTA colar"
       - name: Robô
         if: ${{ !inputs.so_conferir }}
         env:
