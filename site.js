@@ -445,7 +445,7 @@
       var v = el("video"); v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", "");
       v.src = url(b.video); if (b.foto) v.poster = url(b.foto); v.setAttribute("aria-hidden", "true"); foto.appendChild(v);
     } else if (b.foto) {
-      var im = imagem(b.foto, "Marcão do Povo de chapéu na estrada de terra"); im.loading = "eager"; foto.appendChild(im); paralaxe.push(im);
+      var im = imagem(b.foto, "Marcão do Povo sorrindo, de chapéu"); im.loading = "eager"; foto.appendChild(im); paralaxe.push(im);
     }
     cena.appendChild(foto);
     if (!calmo) { var cv = el("canvas", "poeira"); cv.setAttribute("aria-hidden", "true"); cena.appendChild(cv); poeira(cv); }
