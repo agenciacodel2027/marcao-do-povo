@@ -1,0 +1,48 @@
+# Robô do marketing do Marcão, rodando AQUI no repositório PÚBLICO do site (GitHub Actions grátis e sem limite).
+# Os posts continuam no repositório PRIVADO marcao-marketing: o robô busca de lá com a chave MARKETING_DEPLOY_KEY.
+# O registro desta ronda é público: o robo.py só escreve "ronda feita", nunca o texto dos posts.
+# Fonte deste arquivo: 18-Site/robo-no-site/robo-marketing.yml (o montar_publicacao.py copia para cá).
+name: Robô do marketing
+on:
+  schedule:
+    - cron: "5,35 6-23 * * *"
+      timezone: "America/Sao_Paulo"
+  push:
+    branches: [main]
+    paths: ["agora.txt"]
+  workflow_dispatch:
+concurrency:
+  group: robo
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  robo:
+    if: github.repository == 'agenciacodel2027/marcao-do-povo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - name: Conferir a chave da Meta
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+        run: |
+          if [ -z "$META_TOKEN" ]; then
+            echo "::error::Falta o segredo META_TOKEN neste repositório. Por segurança o robô não fez nada."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+        with:
+          repository: agenciacodel2027/marcao-marketing
+          ref: main
+          path: marketing
+          ssh-key: ${{ secrets.MARKETING_DEPLOY_KEY }}
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          path: site
+          ssh-key: ${{ secrets.SITE_DEPLOY_KEY }}
+      - name: Robô
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          PAGINA_ID: "1483499578186669"
+        run: python marketing/robo.py marketing site

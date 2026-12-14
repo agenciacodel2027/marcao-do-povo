@@ -70,7 +70,8 @@
       }
       return cofre[m];
     }
-    function acordarRobo() {
+    function acordarRobo() { // o robô roda no repositório do site (público, grátis): o recado vai para lá
+      var gh = o.ghSite || o.gh;
       return gh("GET", "/contents/agora.txt?ref=main").then(function (j) { return j.sha; }, nada).then(function (s) {
         var c = { message: "Publicar agora", branch: "main", content: btoa(new Date().toISOString() + "\n") };
         if (s) c.sha = s;

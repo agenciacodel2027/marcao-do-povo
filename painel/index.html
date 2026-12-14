@@ -151,7 +151,7 @@ select option{background:var(--marinho)}
 
 <script src="../nuvem.js?v=151"></script>
 <script src="arte.js?v=151"></script>
-<script src="marketing.js?v=151"></script>
+<script src="marketing.js?v=156"></script>
 <script>
 (function () {
   "use strict";
@@ -585,7 +585,7 @@ select option{background:var(--marinho)}
   var marketing = null;
   function abaMarketing(area) {
     if (!nuvem || !nuvem.marketing) { area.appendChild(el("div", { classe: "bloco" }, ["O marketing funciona no painel da internet: ", el("a", { href: "https://www.omarcaodopovo.com.br/painel/", target: "_blank", rel: "noopener", texto: "abrir o painel" }), "."])); return; }
-    marketing = marketing || window.MarcaoMarketing({ el: el, avisar: avisar, repo: nuvem.marketing, gh: nuvem.outro(nuvem.marketing), base64: nuvem.base64, fotos: function () { return arquivos; } });
+    marketing = marketing || window.MarcaoMarketing({ el: el, avisar: avisar, repo: nuvem.marketing, gh: nuvem.outro(nuvem.marketing), ghSite: nuvem.outro(nuvem.repo), base64: nuvem.base64, fotos: function () { return arquivos; } });
     marketing.abrir(area);
   }
 
