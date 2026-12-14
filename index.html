@@ -15,7 +15,7 @@
 <meta property="og:type" content="website">
 <meta property="og:locale" content="pt_BR">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="estilo.css?v=150">
+<link rel="stylesheet" href="estilo.css?v=151">
 </head>
 <body>
 <div class="progresso" id="progresso" aria-hidden="true"></div>
@@ -121,6 +121,15 @@
     <div class="nums" id="nums"></div>
     <div class="noticias" id="notGrandes"></div>
     <div class="centro"><a class="btn" href="#time">Entre pro time</a></div>
+  </div>
+</section>
+
+<!-- NOVIDADES: o que o marketing publica (dados/publicacoes.json, escrito pelo robô). Sem publicação, não aparece -->
+<section class="novidades" id="novidades" data-tom="gelo" hidden>
+  <div class="wrap">
+    <h2 class="meio">O que está acontecendo</h2>
+    <div class="nov-grade" id="novGrade"></div>
+    <div class="centro"><button type="button" class="btn" id="novMais" hidden>Ver mais</button></div>
   </div>
 </section>
 
@@ -287,9 +296,9 @@
 <dialog id="priv"><p id="privTexto"></p><form method="dialog"><button class="btn btn-azul">Entendi</button></form></dialog>
 <audio id="assinatura" src="som/assinatura-falada-viola.mp3" preload="auto"></audio>
 
-<script src="desenhos.js?v=150"></script>
-<script src="cena.js?v=150"></script>
-<script src="logo.js?v=150"></script>
-<script src="site.js?v=150"></script>
+<script src="desenhos.js?v=151"></script>
+<script src="cena.js?v=151"></script>
+<script src="logo.js?v=151"></script>
+<script src="site.js?v=151"></script>
 </body>
 </html>

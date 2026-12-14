@@ -99,6 +99,7 @@ select option{background:var(--marinho)}
   .tabela td{display:block;border:0;padding:3px 0}
 }
 </style>
+<link rel="stylesheet" href="marketing.css?v=151">
 </head>
 <body>
 <div class="bandeira"></div>
@@ -144,7 +145,9 @@ select option{background:var(--marinho)}
 
 <div class="toast" id="toast" hidden></div>
 
-<script src="../nuvem.js?v=133"></script>
+<script src="../nuvem.js?v=151"></script>
+<script src="arte.js?v=151"></script>
+<script src="marketing.js?v=151"></script>
 <script>
 (function () {
   "use strict";
@@ -211,6 +214,7 @@ select option{background:var(--marinho)}
   // ---------- o que cada aba edita ----------
   var ICONES = [["picole", "Picolé"], ["escudo", "Escudo"], ["estrela", "Estrela"], ["estrada", "Estrada"], ["chapeu", "Chapéu"], ["medalha", "Medalha"], ["enxada", "Enxada"], ["raiz", "Raiz (árvore)"], ["coracao", "Coração"], ["aliancas", "Alianças"]];
   var ABAS = [
+    { id: "marketing", nome: "Marketing" },
     { sep: "Site" },
     { id: "banners", nome: "Topo do site", dica: "O topo do site: seu nome grande, uma foto sua e uma frase curta. O número forte é opcional. Só o PRIMEIRO da lista aparece; os outros ficam guardados para trocar quando quiser (é só arrastar para cima).",
       campos: [
@@ -555,6 +559,9 @@ select option{background:var(--marinho)}
     var area = $("#area"); area.textContent = "";
     desenharAbas();
     window.scrollTo(0, 0);
+    $("#btnSalvar").hidden = $("#estado").hidden = id === "marketing";
+    area.dataset.aba = id;
+    if (id === "marketing") return abaMarketing(area);
     if (id === "redesMarcao") return montarMinhasRedes(area);
     if (id === "pedidos") return abaPedidos(area);
     if (id === "arquivos") return abaArquivos(area);
@@ -568,6 +575,14 @@ select option{background:var(--marinho)}
       if ((d.t === "lista" || d.t === "textos") && bloco.children.length) { area.insertBefore(bloco, c); bloco = el("div", { classe: "bloco" }); }
     });
     if (bloco.children.length) area.appendChild(bloco);
+  }
+
+  // ---------- marketing (marketing.js) ----------
+  var marketing = null;
+  function abaMarketing(area) {
+    if (!nuvem || !nuvem.marketing) { area.appendChild(el("div", { classe: "bloco" }, ["O marketing funciona no painel da internet: ", el("a", { href: "https://www.omarcaodopovo.com.br/painel/", target: "_blank", rel: "noopener", texto: "abrir o painel" }), "."])); return; }
+    marketing = marketing || window.MarcaoMarketing({ el: el, avisar: avisar, repo: nuvem.marketing, gh: nuvem.outro(nuvem.marketing), base64: nuvem.base64, fotos: function () { return arquivos; } });
+    marketing.abrir(area);
   }
 
   // ---------- pedidos do povo ----------
@@ -715,7 +730,7 @@ select option{background:var(--marinho)}
     Promise.all([carregarConteudo(), carregarDemandas(), carregarArquivos()]).then(function () {
       $("#telaApp").hidden = false;
       marcarLimpo();
-      abrir(demandas.some(function (d) { return d.status === "nova"; }) ? "pedidos" : "abertura");
+      abrir(demandas.some(function (d) { return d.status === "nova"; }) ? "pedidos" : nuvem && nuvem.marketing ? "marketing" : "abertura");
     }).catch(function (e) { avisar("Erro ao carregar: " + e.message); });
   }
 

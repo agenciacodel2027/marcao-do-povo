@@ -493,6 +493,30 @@
   }
 
   // ---------- "Eu sou povo": foto da pessoa com a marca. Tudo no aparelho dela. ----------
+  // novidades: publicações que o Marcão aprovou no painel e o robô pôs no ar
+  function montarNovidades(l) {
+    l = (Array.isArray(l) ? l : []).filter(function (p) { return p && (p.texto || p.titulo); });
+    if (!l.length) return;
+    var g = $("#novGrade"), mais = $("#novMais"), n = 0;
+    function leva() {
+      l.slice(n, n + 6).forEach(function (p) {
+        var c = el("article", "nov"), m = (p.midias || [])[0], u = m && url(m), d = /^(\d+)-(\d+)-(\d+)/.exec(p.data || "");
+        if (u && /\.mp4$/.test(u)) { var v = el("video"); v.src = u; v.controls = true; v.preload = "metadata"; v.playsInline = true; c.appendChild(v); }
+        else if (u) c.appendChild(imagem(u, p.titulo || "Publicação"));
+        var t = el("div", "nov-texto");
+        if (d) t.appendChild(el("p", "nov-data", d[3] + "/" + d[2] + "/" + d[1]));
+        if (p.titulo) t.appendChild(el("h3", "", p.titulo));
+        String(p.texto || "").split(/\n+/).forEach(function (x) { if (x.trim()) t.appendChild(el("p", "", x)); });
+        var ls = el("p", "nov-links"); ["instagram", "facebook"].forEach(function (r) { var x = (p.links || {})[r]; if (/^https:\/\//.test(x || "")) { var a = el("a", "", r === "instagram" ? "Comentar no Instagram" : "Comentar no Facebook"); a.href = x; a.target = "_blank"; a.rel = "noopener"; ls.appendChild(a); } });
+        if (ls.childNodes.length) t.appendChild(ls);
+        c.appendChild(t); g.appendChild(c);
+      });
+      n += 6; mais.hidden = n >= l.length;
+    }
+    mais.addEventListener("click", leva); leva(); $("#novidades").hidden = false;
+  }
+  fetch("dados/publicacoes.json", { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : []; }).then(montarNovidades).catch(function () {});
+
   function montarRetrato(r) {
     var tela = $("#retratoTela"), frases = r.frases || [];
     if (!frases.length || !tela.getContext || !window.Path2D) { $("#eusoupovo").hidden = true; return; }
@@ -835,7 +859,7 @@
   var temChave = false; try { temChave = !!(sessionStorage.getItem("marcao_chave_do_site") || localStorage.getItem("marcao_chave_do_site")); } catch (e) {}
   if (!semServidor) fetch("api/estado", { cache: "no-store", credentials: "same-origin" })
     .then(function (r) { if (!r.ok) { semServidor = true; return {}; } return r.json(); }).then(function (e) { if (e.logado) logado(); }).catch(function () {});
-  if (temChave) { var nv = document.createElement("script"); nv.src = "nuvem.js?v=133"; nv.onload = function () { window.MarcaoNuvem.achar("").then(function (n) { if (n) { window.MarcaoPainel = n; logado(); } }); }; document.body.appendChild(nv); }
+  if (temChave) { var nv = document.createElement("script"); nv.src = "nuvem.js?v=151"; nv.onload = function () { window.MarcaoNuvem.achar("").then(function (n) { if (n) { window.MarcaoPainel = n; logado(); } }); }; document.body.appendChild(nv); }
 
   fetch("dados/conteudo.json", { cache: "no-store" })
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })

@@ -587,3 +587,10 @@ html.contraste .poeira,html.contraste .cena-fundo{display:none}
 .btn-grupo{margin-top:14px;background:#25d366;color:#fff;display:inline-flex;align-items:center;gap:10px}
 .btn-grupo svg{width:20px;height:20px;fill:currentColor}
 .btn-grupo[hidden]{display:none}
+
+/* novidades (publicações do marketing) */
+.nov-grade{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:26px;margin:34px 0;align-items:start}
+.nov{background:#fff;color:#33415e;border-radius:14px;overflow:hidden;box-shadow:0 10px 26px rgba(20,40,90,.16)}
+.nov img,.nov video{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;background:#0a2463}
+.nov-texto{padding:18px 20px 20px}.nov-texto p{margin:0 0 .7em;overflow-wrap:anywhere}.nov-texto h3{margin:0 0 .4em;color:#0a2463}
+.nov-data{font-size:.9rem;color:#5a6a8a}.nov-links{display:flex;gap:16px;flex-wrap:wrap}.nov-links a{color:#1b4db3;font-weight:700}

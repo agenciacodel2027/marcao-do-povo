@@ -66,7 +66,20 @@
       }
       return erro("Não encontrado.");
     }
-    return { api: api, entrar: entrar, repo: cfg.repo };
+    // setor de marketing: outro repositório (privado) do mesmo dono, com a mesma chave
+    function outro(repo) {
+      return function (metodo, caminho, corpo, cru) {
+        var op = { method: metodo, cache: "no-store", headers: { Accept: cru ? "application/vnd.github.raw+json" : "application/vnd.github+json", Authorization: "Bearer " + lembrada(), "X-GitHub-Api-Version": "2022-11-28" } };
+        if (corpo) op.body = JSON.stringify(corpo);
+        return fetch(caminho === "/graphql" ? API + caminho : API + "/repos/" + repo + caminho, op).catch(function () { throw new Error("Sem internet ou o GitHub não respondeu."); }).then(function (r) {
+          if (r.status === 401) { esquecer(); throw new Error("A chave não vale mais. Saia e entre com uma chave nova."); }
+          if (r.status === 409 || r.status === 422) throw new Error("Mudou em outro aparelho. Toque em Atualizar e tente de novo.");
+          if (!r.ok) throw new Error(r.status === 403 || r.status === 404 ? "A chave não tem permissão no marketing." : "O GitHub respondeu erro " + r.status + ".");
+          return cru ? r.arrayBuffer() : r.json();
+        });
+      };
+    }
+    return { api: api, entrar: entrar, repo: cfg.repo, marketing: /^[\w.-]+\/[\w.-]+$/.test(cfg.marketing || "") ? cfg.marketing : "", outro: outro, base64: base64 };
   }
   // raiz = caminho até a raiz do site ("" no site, "../" no painel)
   function achar(raiz) {
