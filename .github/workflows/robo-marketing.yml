@@ -11,6 +11,11 @@ on:
     branches: [main]
     paths: ["agora.txt"]
   workflow_dispatch:
+    inputs:
+      so_conferir:
+        description: "Só conferir as chaves (não posta nada)"
+        type: boolean
+        default: false
 concurrency:
   group: robo
   cancel-in-progress: false
@@ -23,6 +28,7 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Conferir a chave da Meta
+        if: ${{ !inputs.so_conferir }}
         env:
           META_TOKEN: ${{ secrets.META_TOKEN }}
         run: |
@@ -41,7 +47,14 @@ jobs:
           ref: main
           path: site
           ssh-key: ${{ secrets.SITE_DEPLOY_KEY }}
+      - name: Só conferir as chaves (grava nada)
+        if: ${{ inputs.so_conferir }}
+        run: |
+          git -C marketing push --dry-run origin HEAD:main && echo "chave do marketing: OK (lê e grava)"
+          git -C site push --dry-run origin HEAD:main && echo "chave do site: OK (lê e grava)"
+          test -n "${{ secrets.META_TOKEN }}" && echo "chave da Meta: colada" || echo "chave da Meta: FALTA colar"
       - name: Robô
+        if: ${{ !inputs.so_conferir }}
         env:
           META_TOKEN: ${{ secrets.META_TOKEN }}
           PAGINA_ID: "1483499578186669"
