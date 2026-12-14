@@ -344,6 +344,11 @@
     "titulo": "Assista e *compartilhe.*",
     "itens": [
       {
+        "titulo": "Eu Amo Coromandel: o filme",
+        "arquivo": "video/filme-eu-amo-coromandel.mp4",
+        "capa": "img/capa-filme-eu-amo-coromandel.jpg"
+      },
+      {
         "titulo": "Visto de cima: o documentário",
         "arquivo": "video/documentario.mp4",
         "capa": "img/capa-documentario.jpg"
