@@ -14,7 +14,7 @@ on:
         description: "O que fazer"
         type: choice
         default: rodada
-        options: [rodada, conferir, ler, responder-aprovadas, simular]
+        options: [rodada, ensaio, conferir, ler, responder-aprovadas, simular]
 concurrency:
   group: comentarios
   cancel-in-progress: false
@@ -39,11 +39,10 @@ jobs:
         run: |
           ok=sim
           if [ "$MODO" = "rodada" ]; then
-            for k in META_TOKEN ANTHROPIC_API_KEY TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID; do
-              if [ -z "${!k}" ]; then echo "falta a chave $k"; ok=nao; fi
-            done
+            [ -z "$ANTHROPIC_API_KEY" ] && echo "sem chave da IA: modo grátis"
+            [ -z "$TELEGRAM_BOT_TOKEN" ] && echo "sem Telegram: o que não for elogio fica só anotado"
           fi
-          if [ "$MODO" = "ler" ] || [ "$MODO" = "responder-aprovadas" ]; then
+          if [ "$MODO" = "rodada" ] || [ "$MODO" = "ler" ] || [ "$MODO" = "ensaio" ] || [ "$MODO" = "responder-aprovadas" ]; then
             [ -z "$META_TOKEN" ] && { echo "falta a chave META_TOKEN"; ok=nao; }
           fi
           [ "$ok" = nao ] && echo "::notice::Faltam chaves. O robô não fez nada (isso não é erro)."
@@ -55,8 +54,8 @@ jobs:
           ref: main
           path: marketing
           ssh-key: ${{ secrets.MARKETING_DEPLOY_KEY }}
-      - name: Instalar
-        if: steps.chaves.outputs.ok == 'sim' && env.MODO != 'conferir'
+      - name: Instalar (só se tiver a chave da IA)
+        if: steps.chaves.outputs.ok == 'sim' && env.MODO != 'conferir' && env.ANTHROPIC_API_KEY != ''
         run: pip install -q -r marketing/comentarios/requirements.txt
       - name: Robô
         if: steps.chaves.outputs.ok == 'sim'
