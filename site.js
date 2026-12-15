@@ -447,7 +447,7 @@
     var sec = $("#inicio");
     if (!b) { sec.hidden = true; return; }
     var cena = el("div", "cena"), foto = el("div", "cena-foto" + (b.foto_inteira ? " inteira" : ""));
-    if (b.foto) { var fundo = el("div", "cena-fundo"); fundo.style.backgroundImage = 'url("' + encodeURI(url(b.foto)).replace(/"/g, "") + '")'; cena.appendChild(fundo); }
+    if (b.fundo || b.foto) { var fundo = el("div", "cena-fundo"); fundo.style.backgroundImage = 'url("' + encodeURI(url(b.fundo || b.foto)).replace(/"/g, "") + '")'; cena.appendChild(fundo); } // "fundo": foto só para a cor de trás (desfocada)
     if (b.video && !calmo) {
       var v = el("video"); v.muted = true; v.loop = true; v.autoplay = true; v.playsInline = true; v.setAttribute("playsinline", "");
       v.src = url(b.video); if (b.foto) v.poster = url(b.foto); v.setAttribute("aria-hidden", "true"); foto.appendChild(v);

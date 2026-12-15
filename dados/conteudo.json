@@ -26,7 +26,8 @@
       "botao": "Acompanhe a luta",
       "link": "#lutas",
       "numero": "",
-      "numero_texto": ""
+      "numero_texto": "",
+      "fundo": "img/marcao-estrada.jpg"
     },
     {
       "etiqueta": "LMG-738 · Serra do Douradinho",
