@@ -346,6 +346,13 @@
       vd.preload = "none"; vd.playsInline = true; vd.setAttribute("playsinline", "");
       vd.src = url(vi.arquivo);
       if (vi.capa) vd.poster = url(vi.capa);
+      if (vi.reserva) { // se o arquivo principal (ex.: 1080 guardado fora) não abrir neste aparelho, toca a versão leve
+        vd.addEventListener("error", function troca() {
+          vd.removeEventListener("error", troca);
+          var tocava = vd.controls; vd.src = url(vi.reserva);
+          if (tocava) { var pr = vd.play(); if (pr && pr.catch) pr.catch(function () {}); }
+        });
+      }
       var bt = el("button", "play"); bt.type = "button";
       bt.setAttribute("aria-label", "Assistir: " + (vi.titulo || "vídeo"));
       var bolha = el("span", "bolha"); bolha.appendChild(icone("play")); bt.appendChild(bolha);
@@ -353,7 +360,7 @@
       box.appendChild(el("span", "reel-titulo", vi.titulo));
       bt.addEventListener("click", function () {
         reels.querySelectorAll("video").forEach(function (o) { if (o !== vd) o.pause(); });
-        vd.controls = true; vd.play();
+        vd.controls = true; var pr = vd.play(); if (pr && pr.catch) pr.catch(function () {});
       });
       vd.addEventListener("play", function () { box.classList.add("tocando"); });
       vd.addEventListener("pause", function () { box.classList.remove("tocando"); });

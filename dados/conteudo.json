@@ -346,8 +346,9 @@
     "itens": [
       {
         "titulo": "Eu Amo Coromandel: o filme",
-        "arquivo": "video/filme-eu-amo-coromandel.mp4",
-        "capa": "img/capa-filme-eu-amo-coromandel.jpg"
+        "arquivo": "https://github.com/agenciacodel2027/marcao-do-povo/releases/download/filme-1080/eu-amo-coromandel-1080.mp4",
+        "capa": "img/capa-filme-eu-amo-coromandel.jpg",
+        "reserva": "video/filme-eu-amo-coromandel.mp4"
       },
       {
         "titulo": "Visto de cima: o documentário",
