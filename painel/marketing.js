@@ -6,7 +6,7 @@
   var A = window.MarcaoArte, legenda = A.legenda, conferir = A.conferir;
   var DS = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
   var NOME = { rascunho: "Esperando você", aprovado: "Agendado", postado: "Publicado", postando: "Saindo agora", erro: "Deu erro", conferir: "Conferir na rede", barrado: "O robô barrou" };
-  var REDE = { instagram: "Instagram", facebook: "Facebook", site: "Site" };
+  var REDE = { instagram: "Instagram", facebook: "Facebook", tiktok: "TikTok", site: "Site" };
   var TEMAS = ["Fui lá e mostrei", "Promessa cobrada", "Dinheiro público", "Cuidado (alerta)", "Vida e família", "Serviço ao povo"];
   // o que funciona no nicho (pesquisa de 19/11/2026). Os {{ }} quem preenche é o Marcão, com a verdade.
   var SEMANA = [
@@ -100,7 +100,7 @@
       }).then(function () { return ja ? acordarRobo() : null; });
     }
     function novo(q) {
-      return { id: (q || agoraBR()).slice(0, 10) + "-" + Math.random().toString(36).slice(2, 7), estado: "rascunho", formato: "foto", destinos: ["site", "instagram", "facebook"], quando: q || "", tema: TEMAS[0], titulo: "", texto: "", hashtags: "", fonte: "", midias: [],
+      return { id: (q || agoraBR()).slice(0, 10) + "-" + Math.random().toString(36).slice(2, 7), estado: "rascunho", formato: "foto", destinos: ["site", "instagram", "facebook", "tiktok"], quando: q || "", tema: TEMAS[0], titulo: "", texto: "", hashtags: "", fonte: "", midias: [],
         arte: { modelo: "foto", chapeu: "", titulo: "", texto: "", numero: "", foto: "", foco: 30 } };
     }
     function bt(t, cls, f) { return el("button", { type: "button", classe: "btn " + (cls || ""), texto: t, onclick: f }); }
@@ -174,6 +174,7 @@
       var sinais = [
         ["Postador", est.ronda ? "ok" : "", (est.ronda ? "Última notícia: " + bonito(est.ronda) + ". " : "Esperando a primeira ronda. ") + ag + " na fila. Passa de meia em meia hora e pode atrasar alguns minutos."],
         ["Vigia", r.ok ? "ok" : "ruim", r.ok ? "Ligado na Página " + r.pagina + (r.instagram ? " e no @" + r.instagram : ". O Instagram não está ligado na Página") + "." : (r.erro || "Falta ligar as redes.")],
+        ["TikTok", (r.tiktok || {}).ok ? "ok" : "ruim", (r.tiktok || {}).ok ? "Ligado no @" + r.tiktok.arroba + " pelo Buffer." : ((r.tiktok || {}).erro || "Falta ligar o TikTok (chave do Buffer).")],
         ["Conferente", "ok", "Barra texto que fala de voto ou candidatura, número sem fonte e espaço em branco. Confere aqui e de novo na hora de postar."],
         ["Analista", est.numeros_em ? "ok" : "", est.numeros_em ? "Números de " + est.numeros_em.split("-").reverse().join("/") + "." : "Começa depois da primeira postagem nas redes."]];
       area.appendChild(el("div", { classe: "mk-robos" }, sinais.map(function (s) { return el("div", { classe: "mk-robo" }, [el("h3", {}, [el("span", { classe: "mk-luz " + s[1] }), s[0]]), el("p", { texto: s[2] })]); })));
@@ -249,9 +250,9 @@
         esq.appendChild(opcoes("O que é", [["foto", "Post (foto ou carrossel)"], ["reel", "Reel (vídeo)"], ["story", "Story"]], function (x) { return p.formato === x; }, function (x) {
           p.formato = x; p.midias = [];
           if (x === "reel") { arteGuardada = p.arte || arteGuardada; p.arte = null; } else p.arte = p.arte || arteGuardada;
-          if (x === "story") p.destinos = p.destinos.filter(function (d) { return d !== "facebook"; });
+          if (x === "story") p.destinos = p.destinos.filter(function (d) { return d !== "facebook" && d !== "tiktok"; });
         }));
-        esq.appendChild(opcoes("Onde sai", [["site", "Site"], ["instagram", "Instagram"]].concat(p.formato === "story" ? [] : [["facebook", "Facebook"]]), function (x) { return p.destinos.indexOf(x) >= 0; },
+        esq.appendChild(opcoes("Onde sai", [["site", "Site"], ["instagram", "Instagram"]].concat(p.formato === "story" ? [] : [["facebook", "Facebook"], ["tiktok", "TikTok"]]), function (x) { return p.destinos.indexOf(x) >= 0; },
           function (x) { var i = p.destinos.indexOf(x); if (i < 0) p.destinos.push(x); else p.destinos.splice(i, 1); }));
         var se = el("select");
         TEMAS.forEach(function (t) { var x = el("option", { texto: t }); x.selected = t === p.tema; se.appendChild(x); });

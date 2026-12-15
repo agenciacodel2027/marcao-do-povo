@@ -51,13 +51,16 @@ jobs:
         if: ${{ inputs.so_conferir }}
         env:
           META_TOKEN: ${{ secrets.META_TOKEN }}
+          BUFFER_TOKEN: ${{ secrets.BUFFER_TOKEN }}
         run: |
           git -C marketing push --dry-run origin HEAD:main && echo "chave do marketing: OK (lê e grava)"
           git -C site push --dry-run origin HEAD:main && echo "chave do site: OK (lê e grava)"
           test -n "$META_TOKEN" && echo "chave da Meta: colada" || echo "chave da Meta: FALTA colar"
+          test -n "$BUFFER_TOKEN" && echo "chave do Buffer (TikTok): colada" || echo "chave do Buffer (TikTok): FALTA colar"
       - name: Robô
         if: ${{ !inputs.so_conferir }}
         env:
           META_TOKEN: ${{ secrets.META_TOKEN }}
+          BUFFER_TOKEN: ${{ secrets.BUFFER_TOKEN }}
           PAGINA_ID: "1483499578186669"
         run: python marketing/robo.py marketing site
