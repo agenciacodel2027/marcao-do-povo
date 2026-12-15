@@ -31,6 +31,7 @@ jobs:
       META_TOKEN: ${{ secrets.META_TOKEN }}
       PAGINA_ID: "1483499578186669"
       ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
     steps:
@@ -39,7 +40,7 @@ jobs:
         run: |
           ok=sim
           if [ "$MODO" = "rodada" ]; then
-            [ -z "$ANTHROPIC_API_KEY" ] && echo "sem chave da IA: modo grátis"
+            [ -z "$ANTHROPIC_API_KEY" ] && [ -z "$GEMINI_API_KEY" ] && echo "sem chave da IA: modo grátis"
             [ -z "$TELEGRAM_BOT_TOKEN" ] && echo "sem Telegram: o que não for elogio fica só anotado"
           fi
           if [ "$MODO" = "rodada" ] || [ "$MODO" = "ler" ] || [ "$MODO" = "ensaio" ] || [ "$MODO" = "responder-aprovadas" ]; then
