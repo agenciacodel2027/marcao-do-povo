@@ -188,6 +188,7 @@
     if (!calmo) paralaxe.forEach(function (im) {
       var r = im.parentNode.getBoundingClientRect();
       if (r.bottom < 0 || r.top > innerHeight) return;
+      if (im.parentNode.classList.contains("inteira")) return; // foto recortada fica parada: o efeito cortava o chapéu
       var k = (r.top + r.height / 2 - innerHeight / 2) / innerHeight; // -1 a 1
       im.style.transform = "translateY(" + (-5 + Math.max(-1, Math.min(1, k)) * -5).toFixed(2) + "%)";
     });

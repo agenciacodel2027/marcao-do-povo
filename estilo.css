@@ -106,7 +106,7 @@ em.ouro{font-style:normal;color:var(--ouro)}
 .cena-fundo{position:absolute;inset:-4%;z-index:-3;background-size:cover;background-position:50% 40%;filter:blur(34px) saturate(1.2) brightness(.5);transform:scale(1.1)}
 .cena-foto{position:absolute;z-index:-2;inset:0 0 0 auto;width:66%;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
 .cena-foto img,.cena-foto video{width:100%;height:112%;object-fit:cover;object-position:50% 34%;filter:contrast(1.08) saturate(1.1);will-change:transform}
-.cena-foto.inteira{inset:84px 3% 72px auto;width:50%;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 14%);mask-image:linear-gradient(0deg,transparent 0,#000 14%)}.cena-foto.inteira img{height:100%;object-fit:contain;object-position:50% 100%}
+.cena-foto.inteira{inset:calc(clamp(118px,11vw,156px)*.67) 3% 72px auto;width:50%;-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 14%);mask-image:linear-gradient(0deg,transparent 0,#000 14%)}.cena-foto.inteira img{height:100%;object-fit:contain;object-position:50% 100%}
 /* luz do fim de tarde e chão escuro, sem cobrir o rosto */
 .cena::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;background:
   linear-gradient(90deg,rgb(var(--n) / .96) 0,rgb(var(--n) / .8) 34%,rgb(var(--n) / 0) 60%),
@@ -129,7 +129,7 @@ em.ouro{font-style:normal;color:var(--ouro)}
   .cena-fundo{bottom:30%}
   .cena-foto{position:relative;width:100%;height:min(128vw,57svh);-webkit-mask-image:linear-gradient(0deg,transparent 0,#000 34%);mask-image:linear-gradient(0deg,transparent 0,#000 34%)}
   .cena-foto img,.cena-foto video{object-position:50% 30%}
-  .cena-foto.inteira{inset:auto;width:100%;height:min(112vw,52svh);margin-top:100px}
+  .cena-foto.inteira{inset:auto;width:100%;height:min(112vw,52svh);margin-top:116px}
   .cena::before{background:linear-gradient(180deg,rgb(var(--n) / .72) 0,rgb(var(--n) / 0) 130px)}
   .cena-texto{display:flex;flex-direction:column;align-items:flex-start;padding-top:0;padding-bottom:56px;margin-top:-76px}
   .cena-texto>p:not(.antes):not(.cena-frase),.cena-texto>.banner-num{order:2;margin-top:24px}
