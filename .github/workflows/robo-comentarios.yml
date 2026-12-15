@@ -1,0 +1,79 @@
+# Robô dos comentários do Instagram do Marcão, na nuvem (GitHub Actions grátis do repositório PÚBLICO do site).
+# O código e o que ele anota (estado, demandas, comentários lidos) ficam no repositório PRIVADO marcao-marketing/comentarios.
+# O registro desta execução é público: o robô só escreve contagens, nunca o texto nem o nome de quem comentou.
+# O PC é a reserva: se esta nuvem parar, o robô do PC (17-Robo-Redes) assume sozinho.
+# Fonte deste arquivo: 18-Site/robo-no-site/robo-comentarios.yml (o montar_publicacao.py copia para cá).
+name: Robô dos comentários
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+      timezone: "America/Sao_Paulo"
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "O que fazer"
+        type: choice
+        default: rodada
+        options: [rodada, conferir, ler, responder-aprovadas, simular]
+concurrency:
+  group: comentarios
+  cancel-in-progress: false
+permissions:
+  contents: read
+jobs:
+  robo:
+    if: github.repository == 'agenciacodel2027/marcao-do-povo'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      NUVEM: "1"
+      MODO: ${{ inputs.modo || 'rodada' }}
+      META_TOKEN: ${{ secrets.META_TOKEN }}
+      PAGINA_ID: "1483499578186669"
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+    steps:
+      - name: Conferir as chaves
+        id: chaves
+        run: |
+          ok=sim
+          if [ "$MODO" = "rodada" ]; then
+            for k in META_TOKEN ANTHROPIC_API_KEY TELEGRAM_BOT_TOKEN TELEGRAM_CHAT_ID; do
+              if [ -z "${!k}" ]; then echo "falta a chave $k"; ok=nao; fi
+            done
+          fi
+          if [ "$MODO" = "ler" ] || [ "$MODO" = "responder-aprovadas" ]; then
+            [ -z "$META_TOKEN" ] && { echo "falta a chave META_TOKEN"; ok=nao; }
+          fi
+          [ "$ok" = nao ] && echo "::notice::Faltam chaves. O robô não fez nada (isso não é erro)."
+          echo "ok=$ok" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@v4
+        if: steps.chaves.outputs.ok == 'sim'
+        with:
+          repository: agenciacodel2027/marcao-marketing
+          ref: main
+          path: marketing
+          ssh-key: ${{ secrets.MARKETING_DEPLOY_KEY }}
+      - name: Instalar
+        if: steps.chaves.outputs.ok == 'sim' && env.MODO != 'conferir'
+        run: pip install -q -r marketing/comentarios/requirements.txt
+      - name: Robô
+        if: steps.chaves.outputs.ok == 'sim'
+        working-directory: marketing/comentarios
+        run: |
+          case "$MODO" in
+            rodada) python robo_comentarios.py --uma-vez ;;
+            *) python robo_comentarios.py --$MODO ;;
+          esac
+      - name: Guardar o que o robô anotou (repositório privado)
+        if: steps.chaves.outputs.ok == 'sim' && env.MODO != 'simular' && env.MODO != 'conferir'
+        working-directory: marketing
+        run: |
+          git config user.name "robo-comentarios"
+          git config user.email "robo@omarcaodopovo.com.br"
+          git add -A comentarios
+          git diff --cached --quiet && { echo "nada mudou"; exit 0; }
+          git commit -q -m "Comentários: $MODO"
+          for i in 1 2 3; do git pull -q --rebase origin main && git push -q origin HEAD:main && exit 0; sleep 5; done
+          exit 1
