@@ -694,18 +694,25 @@
 
   // ---------- a logo viva: se risca, se pinta e escreve o nome ----------
   function logoViva(marca) {
-    // logo em imagem (img/logo-marcao-do-povo.webp); a logo desenhada antiga está em versoes-antigas/site-antes-logo-imagem-17dez.js
-    function img(classe) { var i = el("img", classe); i.src = "img/logo-marcao-do-povo.webp?v=1"; i.alt = ""; i.decoding = "async"; return i; }
-    var bt = $("#marca"); bt.textContent = ""; bt.appendChild(img("topo-logo logo-img"));
-    var rod = $(".rodape-marca"); rod.textContent = ""; rod.appendChild(img("logo-img logo-rodape")); $("footer .slogan").hidden = true;
+    var ML = window.MarcaoLogo; if (!ML) return;
+    var m = { nome: marca.nome, sobrenome: marca.sobrenome, slogan: marca.slogan };
+    // topo: a logo inteira; se risca de novo a cada toque
+    var bt = $("#marca"), topo = ML.criar(null, { nome: m.nome, sobrenome: m.sobrenome, classe: "topo-logo" });
+    topo.el.setAttribute("aria-hidden", "true"); topo.el.removeAttribute("role"); bt.textContent = ""; bt.appendChild(topo.el); topo.fim();
+    bt.addEventListener("click", function () { if (!calmo) topo.tocar(); });
+    // rodapé: a logo inteira, quando aparece e quando toca o som
+    var rod = $(".rodape-marca"), grande = ML.criar(null, m); rod.textContent = ""; rod.appendChild(grande.el); $("footer .slogan").hidden = true;
+    if (calmo || !("IntersectionObserver" in window)) grande.fim();
+    else { var ob = new IntersectionObserver(function (es) { if (es[0].isIntersecting) { ob.disconnect(); grande.tocar(); } }, { threshold: .4 }); ob.observe(rod); }
+    $("#somBtn").addEventListener("click", function () { if (!calmo) grande.tocar(); });
     // abertura: uma vez por visita, some sozinha ou no primeiro toque
     if (calmo || location.hash || guarda("marcao_abertura")) return;
     guarda("marcao_abertura", "1");
-    var capa = el("div", "abre"); capa.setAttribute("aria-hidden", "true"); capa.appendChild(img("logo-img logo-abre")); document.body.appendChild(capa);
-    var foi = false;
-    function sair() { if (foi) return; foi = true; capa.classList.add("sai"); setTimeout(function () { capa.remove(); }, 650); ["pointerdown", "keydown", "wheel", "touchmove"].forEach(function (e) { window.removeEventListener(e, sair); }); }
+    var capa = el("div", "abre"); capa.setAttribute("aria-hidden", "true"); document.body.appendChild(capa);
+    var ab = ML.criar(capa, { nome: m.nome, sobrenome: m.sobrenome, slogan: m.slogan, velocidade: 1.35 }), foi = false;
+    function sair() { if (foi) return; foi = true; capa.classList.add("sai"); topo.tocar(); setTimeout(function () { capa.remove(); }, 650); ["pointerdown", "keydown", "wheel", "touchmove"].forEach(function (e) { window.removeEventListener(e, sair); }); }
     ["pointerdown", "keydown", "wheel", "touchmove"].forEach(function (e) { window.addEventListener(e, sair, { passive: true }); });
-    setTimeout(sair, 2600);
+    ab.tocar(function () { setTimeout(sair, 350); }); setTimeout(sair, 5000);
   }
 
   // os atalhos do canto somem em cima do "Fala comigo", para não tampar os botões

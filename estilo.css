@@ -599,10 +599,3 @@ html.contraste .poeira,html.contraste .cena-fundo{display:none}
 
 /* celular e tablet: a cena da casa cabe inteira na largura da tela (antes ficava com 780px e cortava) */
 @media (max-width:1000px){.casa-risco{width:100%}.cap.arte-casa{padding-bottom:calc(47.2vw + 90px)}.cena-botoes{bottom:calc(47.2vw + 22px)}}
-
-/* logo em imagem (17/12) */
-.logo-img{display:block;height:auto}
-.marca .topo-logo.logo-img{width:auto;height:clamp(64px,8.5vw,124px);object-fit:contain}
-.logo-rodape{width:min(70vw,360px)}
-.logo-abre{width:min(80vw,70vh,620px);animation:logoEntra .7s cubic-bezier(.2,.8,.3,1.2) both}
-@keyframes logoEntra{from{opacity:0;transform:scale(.8) rotate(-3deg)}to{opacity:1;transform:none}}
