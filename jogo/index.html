@@ -200,7 +200,7 @@ function snd(t){
   if(!ac)return;
   try{
     const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
-    const S={hit:['square',220,60,.12,.18],ouch:['sawtooth',320,90,.25,.15],power:['sine',200,1100,.5,.2],jump:['triangle',300,600,.12,.1],grab:['triangle',500,800,.08,.1],splash:['sawtooth',500,50,.4,.15],win:['triangle',400,900,.6,.15]}[t];
+    const S={hit:['square',220,60,.12,.18],ouch:['sawtooth',320,90,.25,.15],power:['sine',200,1100,.5,.2],jump:['triangle',300,600,.12,.1],grab:['triangle',500,800,.08,.1],splash:['sawtooth',500,50,.4,.15],win:['triangle',400,900,.6,.15],gem:['sine',880,1760,.18,.13]}[t];
     o.type=S[0];o.frequency.setValueAtTime(S[1],n);o.frequency.exponentialRampToValueAtTime(S[2],n+S[3]);
     g.gain.setValueAtTime(S[4],n);g.gain.exponentialRampToValueAtTime(.001,n+S[3]);
     o.connect(g).connect(ac.destination);o.start(n);o.stop(n+S[3]);
@@ -487,6 +487,36 @@ function fig(e,o){
 function spark(x,y,col){for(let k=0;k<10;k++)fx.push({x,y,vx:(Math.random()-.5)*9,vy:(Math.random()-.8)*8,life:22,col:col||(k%2?'#ffcc1a':'#fff')})}
 function ring(x,y){rings.push({x,y,r:8,life:10})}
 function dust(x,y,n){for(let k=0;k<n;k++)fx.push({x:x+(Math.random()-.5)*30,y:y-2,vx:(Math.random()-.5)*3,vy:-Math.random()*1.5,life:18,col:'rgba(210,180,130,.7)',size:9})}
+// diamantes e ouro: a região de Coromandel é rica! O Marcão vai juntando de fase em fase
+let gems=[],rico={d:0,o:0},ricoViu=false;try{const r=JSON.parse(localStorage.getItem('marcao-rico')||'null');if(r)rico={d:r.d|0,o:r.o|0}}catch(e){}
+function guardaRico(){try{localStorage.setItem('marcao-rico',JSON.stringify(rico))}catch(e){}}
+function spawnGems(n){for(let k=0;k<n;k++){let x,y,ok,t=0;do{x=110+Math.random()*(W-220);y=TOP+25+Math.random()*(BOT-TOP-35);ok=gems.every(g=>Math.hypot(g.x-x,g.y-y)>90)}while(!ok&&++t<20);
+  gems.push({x,y,t:Math.random()<.45?'d':'o',ph:Math.random()*6})}}
+function updGems(){
+  for(const g of gems){if(g.got){g.got++;continue}
+    if(Math.abs(g.x-p.x)<34&&Math.abs(g.y-p.y)<24&&(p.z||0)<70){g.got=1;const d=g.t==='d';if(d)rico.d++;else rico.o++;score+=d?200:100;snd('gem');guardaRico();
+      pop(g.x,g.y-100,d?'+1 DIAMANTE!':'+1 OURO!',d?'#8fe9ff':'#ffcc1a',26);
+      if(!ricoViu){ricoViu=true;pop(W/2,250,'Essa região é rica em diamante e ouro!','#fff',30)}}}
+  gems=gems.filter(g=>!g.got||g.got<22)}
+function gemShape(x,y,s,t){c.save();c.translate(x,y);c.scale(s,s);c.lineJoin='round';
+  if(t==='d'){const out=()=>{c.beginPath();c.moveTo(-14,-6);c.lineTo(-8,-14);c.lineTo(8,-14);c.lineTo(14,-6);c.lineTo(0,15);c.closePath()};
+    out();c.fillStyle='#bff4ff';c.fill();
+    c.fillStyle='#5fcbf5';c.beginPath();c.moveTo(3,-6);c.lineTo(14,-6);c.lineTo(0,15);c.closePath();c.fill();
+    c.fillStyle='#8fe2ff';c.beginPath();c.moveTo(-14,-6);c.lineTo(-3,-6);c.lineTo(0,15);c.closePath();c.fill();
+    c.fillStyle='#effdff';c.beginPath();c.moveTo(-8,-14);c.lineTo(-3,-6);c.lineTo(3,-6);c.lineTo(0,-14);c.closePath();c.fill();
+    c.fillStyle='#9fe6ff';c.beginPath();c.moveTo(0,-14);c.lineTo(3,-6);c.lineTo(14,-6);c.lineTo(8,-14);c.closePath();c.fill();
+    c.strokeStyle='#0d3b66';c.lineWidth=2.6;out();c.stroke();
+    c.lineWidth=1.1;c.beginPath();c.moveTo(-14,-6);c.lineTo(14,-6);c.moveTo(-3,-6);c.lineTo(0,15);c.lineTo(3,-6);c.moveTo(-8,-14);c.lineTo(-3,-6);c.moveTo(8,-14);c.lineTo(3,-6);c.moveTo(0,-14);c.lineTo(-3,-6);c.moveTo(0,-14);c.lineTo(3,-6);c.stroke()}
+  else{c.fillStyle='#f2c230';c.strokeStyle='#6b4a12';c.lineWidth=2.6;c.beginPath();c.moveTo(-13,4);c.bezierCurveTo(-15,-6,-6,-12,1,-10);c.bezierCurveTo(9,-13,15,-4,13,3);c.bezierCurveTo(12,10,2,12,-4,10);c.bezierCurveTo(-10,11,-14,9,-13,4);c.closePath();c.fill();c.stroke();
+    c.fillStyle='#c8901a';c.beginPath();c.ellipse(4,4,6,3.5,.3,0,7);c.fill();c.beginPath();c.ellipse(-7,5,3,2,0,0,7);c.fill();
+    c.fillStyle='#fff2a8';c.beginPath();c.ellipse(-5,-4,4.5,2.4,-.5,0,7);c.fill();c.beginPath();c.arc(6,-5,1.8,0,7);c.fill()}
+  c.restore()}
+function brilho(x,y,r){c.save();c.translate(x,y);c.fillStyle='#fff';c.beginPath();for(let i=0;i<8;i++){const a=i*Math.PI/4,rr=i%2?r*.22:r;c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr)}c.closePath();c.fill();c.restore()}
+function drawGem(g){const b=Math.sin(frame*.08+g.ph)*4,up=g.got?g.got*3:0;c.globalAlpha=g.got?Math.max(0,1-g.got/22):1;
+  if(!g.got){c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.ellipse(g.x,g.y,13-b*.6,4,0,0,7);c.fill();
+    c.fillStyle=g.t==='d'?'rgba(143,233,255,.22)':'rgba(255,204,26,.2)';c.beginPath();c.arc(g.x,g.y-30+b,22,0,7);c.fill()}
+  const y=g.y-30+b-up;gemShape(g.x,y,g.got?1+g.got*.03:1,g.t);
+  const tw=(frame+g.ph*20)%70;if(tw<12)brilho(g.x+6,y-8,3+Math.sin(tw/12*Math.PI)*7);c.globalAlpha=1}
 function pop(x,y,w,col,size){txt.push({x,y,w,life:40,col:col||'#ffcc1a',size:size||40})}
 
 /* ---------- luta ---------- */
@@ -511,7 +541,8 @@ function hurtPlayer(dmg,dir){
 function startLevel(i){
   if(paused)setPause(false);
   L=i;wave=-1;en=[];fx=[];txt=[];shots=[];tars=[];traps=[];tatu.digT=null;tatu.dig=0;tatu.digCd=300;tatu.roll=0;tatu.cd=60;tatu.charge=Math.max(tatu.charge,40);tatu.scale=1;for(const h of LEVELS[i].holeList||[])h.f=false;p=newPlayer();waveDelay=0;busEv=null;crowd=[];tatu.x=100;tatu.y=454;
-  if(i===0)score=0;
+  if(i===0){score=0;rico={d:0,o:0};guardaRico()}
+  gems=[];
   sting('nome');if(trilha){trilha.pause();trilha.currentTime=0}
   mode='play';hideOv();
   pop(W/2,170,'FASE '+(i+1),'#fff',54);pop(W/2,215,LEVELS[i].tip,'#ffcc1a',26);
@@ -520,8 +551,8 @@ function startLevel(i){
 function nextWave(){
   wave++;
   if(wave>=LEVELS[L].waves.length)return levelClear();
-  const wk=LEVELS[L].waves[wave][0];if(wk==='bus'||wk==='truck'){busEv={x:600,y:430,push:0,state:'stuck',v:0,kind:wk};pop(W/2,260,wk==='truck'?'O caminhão atolou na serra!':'O ônibus atolou!','#fff',40);return}
-  spawnWave();
+  const wk=LEVELS[L].waves[wave][0];if(wk==='bus'||wk==='truck'){busEv={x:600,y:430,push:0,state:'stuck',v:0,kind:wk};spawnGems(1);pop(W/2,260,wk==='truck'?'O caminhão atolou na serra!':'O ônibus atolou!','#fff',40);return}
+  spawnWave();spawnGems(2);
   if(LEVELS[L].waves[wave][0]==='boss')pop(W/2,260,'CHEFÃO!','#ff3b1f',54);
 }
 function levelClear(){
@@ -554,6 +585,7 @@ function vineScreen(s){
   V.sn=[];
   const pl=VS[s].p[0];p.x=pl[0]+60;p.y=VINE_Y;p.vx=p.vy=0;p.air=false;p.vine=-1;p.dir=1;
   if(s===0)pop(W/2,300,'Aperte PULO na hora certa!','#fff',30);
+  {const P=VS[s].p,pl=P[P.length-1];gems=gems.filter(g=>g.got);gems.push({x:(pl[0]+pl[1])/2,y:VINE_Y,t:s%2?'o':'d',ph:Math.random()*6})}
 }
 function vineAt(v,t){
   const w=Math.PI*2/v.per,ph=w*t,th=v.A*Math.sin(ph),om=v.A*w*Math.cos(ph);
@@ -657,6 +689,7 @@ function update(){
   if(LEVELS[L].rain&&mode==='play'&&Math.random()<.003)flashW=8;
   for(const f of fx){f.x+=f.vx;f.y+=f.vy;f.vy+=.4;f.life--}fx=fx.filter(f=>f.life>0);
   for(const t of txt){t.y-=1;t.life--}txt=txt.filter(t=>t.life>0);
+  if(p&&(mode==='play'||mode==='party'))updGems();
   if(LEVELS[L].rain)for(const d of rain){d.y+=d.s;d.x-=d.s*.25;if(d.y>H){d.y=-20;d.x=Math.random()*(W+100)}}
   if(flashW>0)flashW--;
   if(mode==='party'){
@@ -1003,9 +1036,14 @@ function drawFinal(){
     pessoa(W/2+125+(1-ease)*240,506,.85,{cloth:'#7dd3ff',dress:1,hair:'#4a2a14',skin:'#e0b08a',long:26,bow:'#ffcc1a',wave:1,ph:3,name:'Luísa'});}
   if(mk>0&&FIN_M.complete){const hh=235*(.8+.2*mk),ww=hh*FIN_M.width/FIN_M.height,jump=t>330?Math.abs(Math.sin(t*.12))*8:0;
     c.save();c.globalAlpha=mk;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(W/2,528,70,10,0,0,7);c.fill();c.drawImage(FIN_M,W/2-ww/2,528-hh-jump-(1-mk)*40,ww,hh);c.restore()}
+  // o GRANDE DIAMANTE: tudo que ele juntou vira um diamante enorme na mão erguida
+  if(t>360&&mk>0){const k=Math.min(1,(t-360)/40),jump=t>330?Math.abs(Math.sin(t*.12))*8:0,gx=W/2-55,gy=258-jump-(1-k)*220,sc=2.2+.25*Math.sin(t*.06);
+    c.save();c.translate(gx,gy);c.rotate(t*.01);c.globalAlpha=.35*k;c.fillStyle='#fff6c8';for(let i=0;i<10;i++){c.rotate(Math.PI/5);c.beginPath();c.moveTo(0,0);c.lineTo(-10,-110);c.lineTo(10,-110);c.closePath();c.fill()}c.restore();
+    c.save();c.globalAlpha=k;c.fillStyle='rgba(143,233,255,.35)';c.beginPath();c.arc(gx,gy,46,0,7);c.fill();gemShape(gx,gy,sc,'d');if((t>>3)%3===0)brilho(gx+14,gy-18,14);c.restore()}
   // textos
   if(t>330){const k=e((t-330)/20);c.save();c.globalAlpha=k;c.translate(W/2,70);c.scale(.8+.2*k,.8+.2*k);outlined('MARCÃO DO POVO',0,0,64,'#ffcc1a','center');c.restore();
-    c.globalAlpha=k;outlined('Com a família e com o povo: asfalto já!',W/2,112,30,'#fff','center');c.globalAlpha=1}
+    c.globalAlpha=k;outlined('Com a família e com o povo: asfalto já!',W/2,112,30,'#fff','center');
+    if(t>380)outlined('Juntou '+rico.d+' diamante'+(rico.d===1?'':'s')+' e '+rico.o+' ouro'+(rico.o===1?'':'s')+': o GRANDE DIAMANTE de Coromandel!',W/2,146,22,'#8fe9ff','center');c.globalAlpha=1}
   if(t>420&&(t>>5)%2)outlined('Toque ou aperte uma tecla para continuar',W/2,H-6,18,'#fff','center');
   c.fillStyle='rgba(255,255,255,'+Math.max(0,1-t/40)+')';c.fillRect(0,0,W,H);
 }
@@ -1045,6 +1083,7 @@ function draw(){
       else{fig(e,TYPES[e.t]);if(!e.dead&&e.t!=='boss'&&e.hp<e.max)bar(e.x-22,e.y-e.z-140*e.scale,44,5,e.hp/e.max,'#ff4d4d','#333')}
     }
     if(!u3)for(const t of tars){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(t.x,t.y,10,3,0,0,7);c.fill();c.fillStyle='#151515';c.strokeStyle='#000';c.lineWidth=2;c.beginPath();c.arc(t.x,t.y-t.z,9,0,7);c.fill();c.stroke();c.fillStyle='rgba(255,255,255,.55)';c.beginPath();c.arc(t.x-3,t.y-t.z-3,3,0,7);c.fill()}
+    for(const g of gems)drawGem(g);
     if(!u3)for(const s of shots){if(s.bag){c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(s.x,s.y,16,4,0,0,7);c.fill();moneyBag(s.x,s.y-s.z)}else moneyBag(s.x,s.y-s.z)}
     if(p.beam>0){
       const y=p.y-p.z-80,x0=p.x+p.dir*48,x1=p.dir>0?W+20:-20,h=22,l=Math.min(x0,x1),w=Math.abs(x1-x0);
@@ -1075,6 +1114,7 @@ function draw(){
     outlined('Fase '+(L+1)+'/'+LEVELS.length+' · '+LEVELS[L].name,W-24,40,26,'#fff','right');
     const parts=vine?'Trecho '+(V.s+1)+'/'+VS.length:'Onda '+Math.min(wave+1,LEVELS[L].waves.length)+'/'+LEVELS[L].waves.length;
     outlined(parts+'   Pontos '+score,W-24,72,22,'#ffcc1a','right');
+    gemShape(W-150,98,.75,'d');outlined(''+rico.d,W-134,106,22,'#8fe9ff');gemShape(W-80,100,.75,'o');outlined(''+rico.o,W-64,108,22,'#ffcc1a');
     const boss=en.find(e=>e.t==='boss'&&!e.dead);
     if(boss){outlined(TYPES.boss.name,W/2,H-34,24,'#ff3b1f','center');bar(W/2-240,H-24,480,12,boss.hp/boss.max,'#ff3b1f','#2a0000')}
   }
@@ -1841,7 +1881,7 @@ function start(d){
   p=newPlayer();menu();
   requestAnimationFrame(t=>{last=t;requestAnimationFrame(loop)});
 }
-window.__g={startLevel,get tatu(){return tatu},get p(){return p},get V(){return V},get mode(){return mode},get en(){return en},get bus(){return busEv},get shots(){return shots},get score(){return score},get wave(){return wave},get L(){return L},VS,vineAt,step:()=>update(),act:o=>Object.assign(act,o),keys};
+window.__g={startLevel,get gems(){return gems},get rico(){return rico},get tatu(){return tatu},get p(){return p},get V(){return V},get mode(){return mode},get en(){return en},get bus(){return busEv},get shots(){return shots},get score(){return score},get wave(){return wave},get L(){return L},VS,vineAt,step:()=>update(),act:o=>Object.assign(act,o),keys};
 // fora do Claude (no site): guarda o progresso no próprio aparelho
 const LS='marcaoDoPovoJogo';
 function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}}
