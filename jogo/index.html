@@ -6,8 +6,14 @@
 <meta name="description" content="Jogo do Marcão do Povo: o Marcão e o tatu contra o barro, os jacarés e os corruptos. Asfalto já!">
 <title>Marcão do Povo</title>
 <meta name="claude:search" content="Jogo de briga de rua no navegador, com um herói de chapéu de palha e um tatu amigo contra capangas e corruptos. O jogador anda, soca, chuta, monta no tatu gigante, sobe numa caminhonete e pilota um avião em 8 fases desenhadas em 3D estilo desenho animado. Parecido com os jogos de pancadaria de fliperama.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Nunito:wght@600;800&display=swap" rel="stylesheet">
+<link href="fontes/fontes.css" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#2f3e57">
+<link rel="icon" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Marcão do Povo">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#2f3e57,#141c2b);--ink:#111;--y:#ffcc1a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -126,7 +132,7 @@ html.travado .top{margin:0 0 4px;justify-content:flex-end}
 <main>
 <a class="voltar" href="https://www.omarcaodopovo.com.br/">&#8592; Voltar para o site</a>
 <h1>Marcão do Povo</h1>
-<div class="top"><p class="sub">O Marcão do Povo e o tatu contra o barro, os jacarés e os corruptos. Asfalto já!</p><div><button id="pause" aria-pressed="false">Pausar (P)</button> <button id="mute" aria-pressed="false">Som: ligado</button> <button id="cheia">Tela cheia</button></div></div>
+<div class="top"><p class="sub">O Marcão do Povo e o tatu contra o barro, os jacarés e os corruptos. Asfalto já!</p><div><button id="pause" aria-pressed="false">Pausar (P)</button> <button id="mute" aria-pressed="false">Som: ligado</button> <button id="cheia">Tela cheia</button> <button id="instalar" hidden>Instalar o jogo</button></div></div>
 <p class="ia">Personagem desenhado com ajuda de inteligência artificial.</p>
 <div class="box" id="box">
   <canvas id="g3" width="960" height="540" aria-hidden="true"></canvas>
@@ -164,7 +170,7 @@ html.travado .top{margin:0 0 4px;justify-content:flex-end}
 <div class="phases" id="phases"></div>
 </main>
 
-<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="lib/three.min.js"></script>
 <script>
 {
 const cv=document.getElementById('game'),c=cv.getContext('2d');
@@ -232,9 +238,9 @@ let VIOLA=null;
 function violaGoia(){const on=LX&&LX.goia&&mode==='play'&&musicOn&&!paused;
   if(!on){if(VIOLA&&!VIOLA.paused){VIOLA.pause()}if(VIOLA&&trilha&&VIOLA.dk)trilha.volume=.32;if(VIOLA)VIOLA.dk=0;return}
   if(!VIOLA){VIOLA=new Audio(SOM+'viola-goia.mp3');VIOLA.loop=true;VIOLA.volume=0}
-  const k=Math.max(0,Math.min(1,1-(Math.abs(p.x-215)-70)/330));VIOLA.volume=Math.min(1,.6*k);
+  const k=Math.max(0,Math.min(1,1-(Math.abs(p.x-215)-70)/330));VIOLA.volume=Math.min(1,.6*k)*(voz?.35:1);
   if(VIOLA.paused&&k>0)VIOLA.play().catch(()=>{});
-  if(trilha){trilha.volume=.32*(1-.75*k)};VIOLA.dk=k}
+  if(trilha){trilha.volume=(voz?.06:.32)*(1-.75*k)};VIOLA.dk=k}
 function updGoia(){
   if(LX.toDrop>0&&LX.walkers.length<2&&--LX.wcd<=0){const left=Math.random()<.5,pc=PALS[Math.random()*PALS.length|0];
     LX.walkers.push({x:left?-40:W+40,y:TOP+40+Math.random()*(BOT-TOP-60),z:0,dir:left?1:-1,scale:.92,moving:true,walk:0,dropX:160+Math.random()*640,dropped:false,ph:Math.random()*6,o:{suit:pc[0],arm:pc[0],pants:pc[1],skin:pc[2],hair:pc[3],boots:'#3a2a1a'}});LX.wcd=Math.round((200+Math.random()*120)*[1,.8,.65][nivel])}
@@ -349,15 +355,18 @@ const heroName=()=>($('heroName').value.trim()||'Marcão do Povo').slice(0,16);
 $('phases').innerHTML=LEVELS.map((l,i)=>'<div><b>Fase '+(i+1)+'</b>'+l.name+'</div>').join('');
 
 /* ---------- som ---------- */
-let ac=null;
+let ac=null,FX=null;const sndT={};
+/* todos os efeitos passam por aqui: um compressor segura o volume quando muita coisa toca junto */
+function outFx(){if(!FX){const k=ac.createDynamicsCompressor();k.threshold.value=-18;k.ratio.value=6;FX=ac.createGain();FX.connect(k).connect(ac.destination)}return FX}
 function snd(t){
   if(!ac)return;
+  const nw=performance.now();if(nw-(sndT[t]||0)<60)return;sndT[t]=nw; // o mesmo som não empilha no mesmo instante
   try{
     const o=ac.createOscillator(),g=ac.createGain(),n=ac.currentTime;
     const S={hit:['square',220,60,.12,.18],ouch:['sawtooth',320,90,.25,.15],power:['sine',200,1100,.5,.2],jump:['triangle',300,600,.12,.1],grab:['triangle',500,800,.08,.1],splash:['sawtooth',500,50,.4,.15],win:['triangle',400,900,.6,.15]}[t];
     o.type=S[0];o.frequency.setValueAtTime(S[1],n);o.frequency.exponentialRampToValueAtTime(S[2],n+S[3]);
     g.gain.setValueAtTime(S[4],n);g.gain.exponentialRampToValueAtTime(.001,n+S[3]);
-    o.connect(g).connect(ac.destination);o.start(n);o.stop(n+S[3]);
+    o.connect(g).connect(outFx());o.start(n);o.stop(n+S[3]);
   }catch(e){}
 }
 /* passos, pisada do tatu e motor: ruído curto filtrado, bem baixinho */
@@ -371,22 +380,38 @@ function passo(k){
     const P={step:[850*chao,.07,.07],run:[1000*chao,.085,.06],stomp:[240,.2,.24],motor:[150,.06,.12]}[k];
     s.buffer=noiseBuf();f.type='lowpass';f.frequency.value=P[0]*(.85+Math.random()*.3);
     g.gain.setValueAtTime(P[1],n);g.gain.exponentialRampToValueAtTime(.001,n+P[2]);
-    s.connect(f).connect(g).connect(ac.destination);s.start(n,Math.random()*.2,P[2]+.03);
-    if(k!=='motor'){const o=ac.createOscillator(),og=ac.createGain(),f0=k==='stomp'?90:150;o.type='sine';o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f0*.5,n+.06);og.gain.setValueAtTime(P[1]*.7,n);og.gain.exponentialRampToValueAtTime(.001,n+.08);o.connect(og).connect(ac.destination);o.start(n);o.stop(n+.09)}
+    s.connect(f).connect(g).connect(outFx());s.start(n,Math.random()*.2,P[2]+.03);
+    if(k!=='motor'){const o=ac.createOscillator(),og=ac.createGain(),f0=k==='stomp'?90:150;o.type='sine';o.frequency.setValueAtTime(f0,n);o.frequency.exponentialRampToValueAtTime(f0*.5,n+.06);og.gain.setValueAtTime(P[1]*.7,n);og.gain.exponentialRampToValueAtTime(.001,n+.08);o.connect(og).connect(outFx());o.start(n);o.stop(n+.09)}
   }catch(e){}
 }
-function initAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();startMusic()}catch(e){}}
+window.__som={get voz(){return voz},get diaT(){return diaT},sting,pararVoz,get SB(){return SB},get FX(){return FX},get ac(){return ac}};
+function initAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();loadStings();startMusic()}catch(e){}}
 /* música de aventura original, estilo videogame antigo */
 const MEL=[69,0,72,74,76,0,74,72, 74,0,76,79,76,0,74,0, 72,0,74,76,77,0,76,74, 76,74,72,71,72,0,0,0,
            76,0,76,77,79,0,77,76, 74,0,72,74,76,0,0,0, 77,76,74,72,74,0,71,72, 69,0,71,72,69,0,0,0];
 const ROOTS=[45,41,48,43,45,41,43,45];
 let musicOn=true,mTimer=null,mStep=0,mNext=0;
 const midi=n=>440*Math.pow(2,(n-69)/12);
-function note(f,t,d,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d)}
+function note(f,t,d,type,vol){const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(outFx());o.start(t);o.stop(t+d)}
 const SOM='som/';let trilha=null;
 function getTrilha(){if(!trilha){trilha=new Audio(SOM+'jingle-marcao-do-povo.mp3');trilha.loop=true;trilha.volume=.32;trilha.addEventListener('error',()=>{trilha.failed=true})}return trilha}
 function startMusic(){if(!musicOn||mode!=='party')return;const t=getTrilha();if(t.failed)return;t.play().catch(()=>{})}
-function sting(k){if(!musicOn)return;try{const f={nome:'assinatura-cantada.mp3',vitoria:'assinatura-cantada-animada.mp3',inicio:'assinatura-inicio.mp3',poder:'assinatura-poder.mp3',diamante:'assinatura-diamante.mp3',limpeza:'assinatura-limpeza.mp3',fim:'assinatura-fim.mp3',abertura:'assinatura-abertura.mp3'}[k];const leve=k==='diamante';const a=new Audio(SOM+f);a.volume=leve?.45:k==='poder'?.8:1;const t=trilha;if(leve)return void a.play().catch(()=>{});if(t)t.volume=.06;a.addEventListener('ended',()=>{if(t)t.volume=.32});a.addEventListener('error',()=>{if(t)t.volume=.32});a.play().catch(()=>{if(t)t.volume=.32})}catch(e){}}
+const STING={nome:'assinatura-cantada.mp3',vitoria:'assinatura-cantada-animada.mp3',inicio:'assinatura-inicio.mp3',poder:'assinatura-poder.mp3',diamante:'assinatura-diamante.mp3',limpeza:'assinatura-limpeza.mp3',fim:'assinatura-fim.mp3',abertura:'assinatura-abertura.mp3'};
+const SB={},SBp={};let voz=null,diaT=0;
+function loadStings(){for(const k in STING)if(!SBp[k])SBp[k]=fetch(SOM+STING[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(x=>{SB[k]=x}).catch(()=>{SBp[k]=null})}
+/* quando a voz canta, a música e os efeitos baixam; quando acaba, voltam */
+function duck(on){const t=ac?ac.currentTime:0;if(FX)FX.gain.setTargetAtTime(on?.5:1,t,.08);if(trilha&&!(VIOLA&&VIOLA.dk))trilha.volume=on?.06:.32}
+function pararVoz(){if(!voz)return;const v=voz;voz=null;try{v.g.gain.setTargetAtTime(0,ac.currentTime,.05);v.s.stop(ac.currentTime+.25)}catch(e){}duck(false)}
+function sting(k){if(!musicOn||!ac)return;try{
+  const nw=performance.now(),buf=SB[k];
+  if(k==='diamante'){ // o diamante não canta por cima de outra voz nem repete em sequência
+    if(voz||nw-diaT<1500||!buf)return;diaT=nw;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.45;s.buffer=buf;s.connect(g).connect(ac.destination);s.start();return}
+  if(voz&&voz.k===k&&nw-voz.t<600)return; // mesma voz pedida duas vezes seguidas
+  if(!buf){const t0=nw,pr=SBp[k];if(pr)pr.then(()=>{if(SB[k]&&performance.now()-t0<2500)sting(k)});return} // ainda carregando: toca assim que ficar pronto
+  pararVoz();
+  const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=k==='poder'?.8:1;s.buffer=buf;s.connect(g).connect(ac.destination);
+  const v={k,s,g,t:nw};voz=v;duck(true);s.onended=()=>{if(voz===v){voz=null;duck(false)}};s.start();
+}catch(e){}}
 function startChip(){
   if(!ac||mTimer||!musicOn)return;
   mNext=ac.currentTime+.05;
@@ -401,7 +426,7 @@ function startChip(){
     }
   },25);
 }
-function stopMusic(){clearInterval(mTimer);mTimer=null;if(trilha)trilha.pause();if(typeof VIOLA!=='undefined'&&VIOLA)VIOLA.pause()}
+function stopMusic(){clearInterval(mTimer);mTimer=null;pararVoz();if(trilha)trilha.pause();if(typeof VIOLA!=='undefined'&&VIOLA)VIOLA.pause()}
 function toggleMusic(){musicOn=!musicOn;musicOn?(initAudio(),startMusic()):stopMusic();$('mute').textContent=musicOn?'Som: ligado':'Som: desligado';$('mute').setAttribute('aria-pressed',String(!musicOn))}
 
 /* ---------- cenários ---------- */
@@ -1367,20 +1392,20 @@ function draw(){
 function make3D(){
   const T3=THREE,TH=25*Math.PI/180,SN=Math.sin(TH),CS=Math.cos(TH),Y0=427,TURN=.62;
   const cv3=document.getElementById('g3');
-  const rd=new T3.WebGLRenderer({canvas:cv3,antialias:true,powerPreference:'default',preserveDrawingBuffer:/[?&]gravar/.test(location.search)});
-  rd.shadowMap.enabled=true;rd.shadowMap.type=T3.PCFSoftShadowMap;
+  const rd=new T3.WebGLRenderer({canvas:cv3,antialias:!matchMedia('(pointer:coarse)').matches,powerPreference:'high-performance',preserveDrawingBuffer:/[?&]gravar/.test(location.search)});
+  rd.shadowMap.enabled=true;rd.shadowMap.type=matchMedia('(pointer:coarse)').matches?T3.PCFShadowMap:T3.PCFSoftShadowMap;
     // qualidade: desenha acima da resolução da tela (bordas lisas) e baixa sozinho se o aparelho ficar lento
-  const MOB=matchMedia('(pointer:coarse)').matches,SSMAX=MOB?1.35:1.6;let SS=SSMAX,ftA=0,ftN=0,ftT=0,downs=0;
-  const fit=()=>{const w=cv3.clientWidth||960;rd.setPixelRatio(window.__hq||Math.min(MOB?2.4:3,Math.max(1,(devicePixelRatio||1)*w/960*SS)));rd.setSize(960,540,false)};
+  const MOB=matchMedia('(pointer:coarse)').matches,SSMAX=MOB?1:1.25;let SS=SSMAX,ftA=0,ftN=0,ftT=0,downs=0;
+  const fit=()=>{const w=cv3.clientWidth||960;rd.setPixelRatio(window.__hq||Math.min(MOB?1.6:2,Math.max(.7,(devicePixelRatio||1)*w/960*SS)));rd.setSize(960,540,false)};
   const perf=()=>{const t=performance.now();if(ftT){const d=t-ftT;if(d<200){ftA+=d;ftN++}}ftT=t;
-    if(ftN>=90){const avg=ftA/ftN;ftA=ftN=0;if(avg>23&&SS>.75){SS-=.2;downs++;fit()}else if(avg<13&&SS<SSMAX&&downs<3){SS=Math.min(SSMAX,SS+.1);fit()}}};
+    if(ftN>=60){const avg=ftA/ftN;ftA=ftN=0;if(avg>19&&SS>.5){SS=Math.max(.5,SS-.15);downs++;fit()}else if(avg<12&&SS<SSMAX&&downs<3){SS=Math.min(SSMAX,SS+.1);fit()}}};
   const AN=rd.capabilities.getMaxAnisotropy();
   const cam=new T3.OrthographicCamera(-480,480,Y0,Y0-540,1,5000);
   cam.position.set(0,2000*SN,2000*CS);cam.lookAt(0,0,0);const camBase=cam.position.clone();
   const sc=new T3.Scene();
   const hemi=new T3.HemisphereLight(0xffffff,0x3a3020,.7);sc.add(hemi);
   const sun=new T3.DirectionalLight(0xffffff,.8);sun.position.set(-350,800,520);sun.castShadow=true;
-  sun.shadow.mapSize.set(MOB?2048:4096,MOB?2048:4096);Object.assign(sun.shadow.camera,{left:-760,right:760,top:760,bottom:-760,near:10,far:3000});sun.shadow.bias=-.0006;sun.shadow.normalBias=.6;
+  sun.shadow.mapSize.set(MOB?1024:2048,MOB?1024:2048);Object.assign(sun.shadow.camera,{left:-760,right:760,top:760,bottom:-760,near:10,far:3000});sun.shadow.bias=-.0006;sun.shadow.normalBias=.6;
   sc.add(sun);sc.add(sun.target);
   // luz de contorno por trás: destaca a silhueta dos bonecos e objetos
   const rim=new T3.DirectionalLight(0xfff2d6,.35);rim.position.set(500,300,-600);sc.add(rim);
@@ -2251,13 +2276,22 @@ function make3D(){
   return{render,fit};
 }
 
-let R3=null,DPR=1;
-function fit2(){DPR=Math.min(2,(devicePixelRatio||1)*(cv.clientWidth||960)/960);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);if(R3)R3.fit()}
+let R3=null,DPR=1;const TOQUE2=matchMedia('(pointer:coarse)').matches;
+function fit2(){DPR=Math.min(TOQUE2?1.5:2,(devicePixelRatio||1)*(cv.clientWidth||960)/960);cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);if(R3)R3.fit()}
 try{if(window.THREE){$('box').classList.add('d3');R3=make3D()}}catch(err){console.warn('3D desligado',err);R3=null;$('box').classList.remove('d3')}
 fit2();addEventListener('resize',fit2);
 let acc=0,last=0,paused=false;
 function setPause(v){if(v&&mode!=='play'&&mode!=='party')v=false;paused=v;if(v&&VIOLA)VIOLA.pause();for(const k in keys)keys[k]=false;$('pause').textContent=paused?'Continuar (P)':'Pausar (P)';$('pause').setAttribute('aria-pressed',String(paused));if(paused)stopMusic();else if(musicOn)startMusic()}
-function loop(t){acc+=Math.min(t-last,100);last=t;while(acc>=1000/60){if(!window.__pause&&!paused)update();acc-=1000/60}draw();requestAnimationFrame(loop)}
+const STEP=1000/60;
+function loop(t){
+  let d=t-last;last=t;if(d<0||d>250)d=STEP; // voltou de outra aba: não dispara o jogo
+  // tela de 60/120/144 Hz: encosta o tempo no múltiplo de 1/60 s mais perto, assim não alterna 0 e 2 passos
+  for(let k=1;k<=4;k++)if(Math.abs(d-STEP*k)<1.2){d=STEP*k;break}
+  acc+=d;let n=0;
+  while(acc>=STEP&&n<5){if(!window.__pause&&!paused)update();acc-=STEP;n++}
+  if(n===5)acc=0; // aparelho muito lento: não tenta recuperar tudo de uma vez
+  if(n)draw(); // só desenha quando o jogo andou (em 120/144 Hz não desenha quadro repetido)
+  requestAnimationFrame(loop)}
 
 /* ---------- telas ---------- */
 function showOv(t,txtp,btns,withName){
@@ -2340,6 +2374,15 @@ const LS='marcaoDoPovoJogo';
 function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}}
 if(!window.claude?.hot)setInterval(()=>{try{localStorage.setItem(LS,JSON.stringify({unlocked:save.unlocked,best:save.best,name:$('heroName').value}))}catch(e){}},3000);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??lsGet());
+/* sem internet: guarda o jogo no aparelho e oferece instalar */
+if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='127.0.0.1')addEventListener('load',()=>{navigator.serviceWorker?.register('sw.js').catch(()=>{})});
+(()=>{const B=$('instalar');let ev=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone;
+  const ja=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!ja)B.hidden=false});
+  addEventListener('appinstalled',()=>{B.hidden=true;ev=null});
+  if(ios&&!ja)B.hidden=false;
+  B.addEventListener('click',()=>{if(ev){ev.prompt();ev.userChoice.finally(()=>{ev=null;B.hidden=true})}else if(ios)alert('No iPhone: toque em Compartilhar (o quadradinho com a seta) e depois em "Adicionar à Tela de Início". O jogo passa a abrir sem internet.')});
+})();
 }
 </script>
 </body>

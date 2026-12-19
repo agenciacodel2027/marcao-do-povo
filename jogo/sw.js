@@ -1,0 +1,13 @@
+// Jogo Marcão do Povo: funciona sem internet depois da primeira visita.
+const CACHE='marcao-jogo-1361da0e5d';
+const ARQ=["cenarios/fase-cavalos.jpg", "cenarios/fase-cinema-restaurado.jpg", "cenarios/fase-cinema.jpg", "cenarios/fase-corrego.jpg", "cenarios/fase-goia.jpg", "cenarios/fase-igreja.jpg", "cenarios/fase-praca.jpg", "cenarios/fase-transito.jpg", "cenarios/final-coromandel.jpg", "fontes/bangers.woff2", "fontes/fontes.css", "fontes/nunito.woff2", "icone-192.png", "icone-512.png", "index.html", "lib/three.min.js", "manifest.webmanifest", "marcao/anda0.png", "marcao/anda1.png", "marcao/anda2.png", "marcao/anda3.png", "marcao/anda4.png", "marcao/anda5.png", "marcao/chute0.png", "marcao/chute1.png", "marcao/chute2.png", "marcao/chute3.png", "marcao/corre0.png", "marcao/corre1.png", "marcao/corre2.png", "marcao/corre3.png", "marcao/corre4.png", "marcao/corre5.png", "marcao/frames.json", "marcao/heroi.png", "marcao/parado0.png", "marcao/parado1.png", "marcao/parado2.png", "marcao/parado3.png", "marcao/parado4.png", "marcao/parado5.png", "marcao/pulo0.png", "marcao/pulo1.png", "marcao/pulo2.png", "marcao/pulo3.png", "marcao/pulo4.png", "marcao/soco0.png", "marcao/soco1.png", "marcao/soco2.png", "marcao/soco3.png", "marcao/soco4.png", "marcao/volta0.png", "marcao/volta1.png", "marcao/volta2.png", "marcao/volta3.png", "marcao/volta4.png", "marcao/volta5.png", "som/assinatura-abertura.mp3", "som/assinatura-cantada-animada.mp3", "som/assinatura-cantada.mp3", "som/assinatura-diamante.mp3", "som/assinatura-fim.mp3", "som/assinatura-inicio.mp3", "som/assinatura-limpeza.mp3", "som/assinatura-poder.mp3", "som/jingle-marcao-do-povo.mp3", "som/viola-goia.mp3"];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(['./',...ARQ])).then(()=>self.skipWaiting()))});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('marcao-jogo-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
+self.addEventListener('fetch',e=>{
+  const r=e.request;if(r.method!=='GET')return;
+  const u=new URL(r.url);if(u.origin!==location.origin)return;
+  // a página: tenta a internet (para pegar versão nova) e, sem internet, usa a guardada
+  if(r.mode==='navigate'){e.respondWith(fetch(r).then(res=>{const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp));return res}).catch(()=>caches.match(r,{ignoreSearch:true}).then(x=>x||caches.match('index.html'))));return}
+  // o resto (cenários, boneco, sons): usa o guardado, sem esperar a internet
+  e.respondWith(caches.match(r,{ignoreSearch:true}).then(x=>x||fetch(r).then(res=>{if(res.ok&&!r.headers.has('range')){const cp=res.clone();caches.open(CACHE).then(c=>c.put(r,cp))}return res})));
+});
