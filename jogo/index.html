@@ -950,29 +950,48 @@ function pessoa(x,y,s,o){ // pessoa desenhada (personagem, sem rosto de foto)
 }
 function drawFinal(){
   const t=finT,e=k=>Math.max(0,Math.min(1,k));
-  // céu do fim de tarde
-  const g=c.createLinearGradient(0,0,0,H);g.addColorStop(0,'#1b1f4a');g.addColorStop(.55,'#c2507a');g.addColorStop(.8,'#ffb35c');g.addColorStop(1,'#ffd98a');c.fillStyle=g;c.fillRect(0,0,W,H);
-  // fogos
+  // cenário da entrada da cidade: céu azul, barranco de terra vermelha, avenida de subida com canteiro, mastros e grama
+  const g=c.createLinearGradient(0,0,0,260);g.addColorStop(0,'#3f86d6');g.addColorStop(.7,'#9cc9ee');g.addColorStop(1,'#ffe3b0');c.fillStyle=g;c.fillRect(0,0,W,H);
   for(const q of fw){c.globalAlpha=Math.min(1,q.life/30);c.fillStyle=q.col;c.fillRect(q.x-2,q.y-2,4,4)}c.globalAlpha=1;
-  // morros e cidade ao fundo
-  c.fillStyle='#4a2f5a';c.beginPath();c.moveTo(0,330);for(let x=0;x<=W;x+=40)c.lineTo(x,300-Math.sin(x*.012)*30-Math.sin(x*.031)*12);c.lineTo(W,H);c.lineTo(0,H);c.fill();
-  c.fillStyle='#2f2040';for(let k=0;k<16;k++){const x=k*64+10,h=24+(k*37%40);c.fillRect(x,330-h,40,h);c.fillStyle='#ffe28a';for(let j=0;j<3;j++)c.fillRect(x+6+j*11,336-h,5,5);c.fillStyle='#2f2040'}
-  // asfalto novo chegando
-  const rw=W*e(t/90);c.fillStyle='#8a6232';c.fillRect(0,400,W,H-400);c.fillStyle='#2b2b30';c.fillRect(0,400,rw,H-400);
-  c.fillStyle='#ffcc1a';for(let x=20;x<rw-40;x+=90)c.fillRect(x,468,50,8);c.fillStyle='#e8e8e8';c.fillRect(0,404,rw,5);c.fillRect(0,H-12,rw,5);
-  // letreiro EU ♥ COROMANDEL igual ao da cidade: letras brancas grossas em bloco com lateral cinza-azulada, "EU" e o coração vermelho em cima, COROMANDEL embaixo, base de concreto laranja e grama
-  c.fillStyle='#4f8a3a';c.fillRect(0,368,W,34);c.fillStyle='#3f7430';for(let x=0;x<W;x+=7)c.fillRect(x,368+(x*13%9),2,6);
-  const LF='900 82px "Arial Black","Arial",sans-serif',LF2='900 58px "Arial Black","Arial",sans-serif';
-  const bloco=(ch,x,y,font,k)=>{if(k<=0)return;const yy=y+(1-k)*-50;c.save();c.globalAlpha=Math.min(1,k*1.5);c.font=font;c.textAlign='center';
-    for(let d=7;d>0;d--){c.fillStyle=d>1?'#9fb1c2':'#7d8fa1';c.fillText(ch,x+d,yy+d*.7)}
-    c.fillStyle='#f4f6f8';c.fillText(ch,x,yy);c.strokeStyle='rgba(60,70,90,.35)';c.lineWidth=1.5;c.strokeText(ch,x,yy);c.restore()};
-  const WORD='COROMANDEL',sx=W/2-WORD.length*31.5+31;
-  if(t>60){c.fillStyle='#b85a35';c.fillRect(sx-60,354,WORD.length*63+60,20);c.fillStyle='#d9744a';c.fillRect(sx-60,350,WORD.length*63+60,8);c.fillStyle='#8f4428';c.fillRect(sx-60,372,WORD.length*63+60,4)}
-  bloco('E',sx+20,272,LF2,e((t-60)/14));bloco('U',sx+68,272,LF2,e((t-67)/14));
-  {const k=e((t-74)/14);if(k>0){const hx=sx+150,hy=232-(1-k)*50,r=26*(.6+.4*k)*(1+(t>200?Math.sin(t*.15)*.06:0));c.save();c.translate(hx,hy);
-    const heart=(o,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(o,r*.9+o);c.bezierCurveTo(-r*1.6+o,-r*.1+o,-r*.7+o,-r*1.3+o,o,-r*.45+o);c.bezierCurveTo(r*.7+o,-r*1.3+o,r*1.6+o,-r*.1+o,o,r*.9+o);c.fill()};
-    heart(5,'#8f1d22');heart(0,'#e0323a');c.fillStyle='rgba(255,255,255,.35)';c.beginPath();c.ellipse(-r*.5,-r*.45,r*.25,r*.15,-.6,0,7);c.fill();c.restore()}}
-  [...WORD].forEach((ch,i)=>bloco(ch,sx+i*63,346,LF,e((t-84-i*6)/14)));
+  // prédio branco e árvores ao fundo
+  c.fillStyle='#f2f2ee';c.fillRect(120,60,170,46);c.fillStyle='#c9ccd2';for(let k=0;k<7;k++)c.fillRect(126+k*24,66,14,34);
+  c.fillStyle='#2f6b2a';for(let k=0;k<12;k++){const x=600+k*32,y=96-((k*29)%18);c.beginPath();c.arc(x,y,24,0,7);c.fill()}
+  c.fillStyle='#3d7d33';for(let k=0;k<12;k++){const x=612+k*32,y=102-((k*17)%14);c.beginPath();c.arc(x,y,18,0,7);c.fill()}
+  // barranco de terra vermelha
+  c.fillStyle='#b65a30';c.beginPath();c.moveTo(0,110);c.lineTo(330,92);c.lineTo(430,150);c.lineTo(0,250);c.fill();
+  c.fillStyle='rgba(90,40,20,.35)';for(let k=0;k<70;k++){const x=(k*53)%400,y=112+((k*37)%120);if(y<250-x*.3)c.fillRect(x,y,6,2)}
+  c.fillStyle='#4f8a3a';for(let k=0;k<26;k++){const x=(k*41)%360,y=120+((k*23)%100);if(y<240-x*.3){c.beginPath();c.arc(x,y,4,0,7);c.fill()}}
+  // avenida de subida: começa de terra e o asfalto novo vai subindo
+  const pave=e(t/110);
+  const lane=(xb0,xb1,xt0,xt1,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(xb0,170);c.lineTo(xt0,70);c.lineTo(xt1,70);c.lineTo(xb1,170);c.fill()};
+  lane(150,470,412,470,'#a85a32');lane(520,840,488,548,'#a85a32');
+  c.save();c.beginPath();c.rect(0,196-126*pave,W,126*pave);c.clip();lane(150,470,412,470,'#34353a');lane(520,840,488,548,'#34353a');
+  c.strokeStyle='#ffcc1a';c.lineWidth=3;c.beginPath();c.moveTo(160,170);c.lineTo(414,70);c.moveTo(830,170);c.lineTo(546,70);c.stroke();c.restore();
+  // canteiro do meio com arvorezinhas
+  c.fillStyle='#e8e8e2';c.beginPath();c.moveTo(466,170);c.lineTo(470,70);c.lineTo(488,70);c.lineTo(524,170);c.fill();
+  c.fillStyle='#5c9a3a';c.beginPath();c.moveTo(472,192);c.lineTo(472,72);c.lineTo(486,72);c.lineTo(518,192);c.fill();
+  for(let k=0;k<7;k++){const y=80+k*k*2.4+k*5,x=480+(y-70)*.12,r=2+k*.9;c.fillStyle='#2f6b2a';c.beginPath();c.arc(x,y-r,r+1,0,7);c.fill()}
+  // pista de baixo (atravessada)
+  c.fillStyle=pave>=1?'#34353a':'#a85a32';c.fillRect(0,188,W,40);c.fillStyle='rgba(255,255,255,.8)';c.fillRect(0,224,W,3);
+  // grama
+  const gg=c.createLinearGradient(0,270,0,H);gg.addColorStop(0,'#6aa83f');gg.addColorStop(1,'#4b8a2e');c.fillStyle=gg;c.fillRect(0,270,W,H-270);
+  c.fillStyle='rgba(30,70,20,.35)';for(let k=0;k<260;k++){const x=(k*97)%W,y=232+((k*53)%300);c.fillRect(x,y,2,5)}
+  // mastros de bandeira
+  c.fillStyle='#d9dde2';for(const [x,tp] of [[470,90],[745,130],[790,120],[838,110]]){c.fillRect(x,tp,5,272-tp);c.fillStyle='#aeb4bb';c.fillRect(x+3,tp,2,272-tp);c.fillStyle='#d9dde2'}
+  // letreiro EU ♥ COROMANDEL igual ao da entrada da cidade: letras brancas grossas, coração vermelho grande, base de concreto clara
+  const LF='900 70px "Montserrat","Arial Black","Arial",sans-serif',LF2='900 70px "Montserrat","Arial Black","Arial",sans-serif';
+  const bloco=(ch,x,y,font,k)=>{if(k<=0)return;const yy=y+(1-k)*-50;c.save();c.globalAlpha=Math.min(1,k*1.5);c.font=font;c.textAlign='left';
+    for(let d=6;d>0;d--){c.fillStyle=d>1?'#c3c7cc':'#9aa1a9';c.fillText(ch,x+d*.8,yy+d*.6)}
+    c.fillStyle='#fbfbf9';c.fillText(ch,x,yy);c.restore()};
+  c.font=LF;const WORD='COROMANDEL',ww=c.measureText(WORD).width,sx=W/2-ww/2;
+  if(t>60){c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(W/2-40,296,ww*.62,10,0,0,7);c.fill();
+    c.fillStyle='#c4c6aa';c.fillRect(sx-50,266,ww+100,26);c.fillStyle='#a9ab90';c.fillRect(sx-50,286,ww+100,6);c.fillStyle='#d6d8bf';c.fillRect(sx-50,266,ww+100,4)}
+  let cx=sx;[...WORD].forEach((ch,i)=>{c.font=LF;const w=c.measureText(ch).width;bloco(ch,cx,268,LF,e((t-84-i*6)/14));cx+=w});
+  c.font=LF2;const xEU=sx+c.measureText('COR').width-c.measureText('EU').width*.5;
+  bloco('E',xEU,210,LF2,e((t-60)/14));c.font=LF2;bloco('U',xEU+c.measureText('E').width,210,LF2,e((t-67)/14));
+  {const k=e((t-74)/14);if(k>0){c.font=LF2;const hx=xEU+c.measureText('EU').width+52,hy=182-(1-k)*50,r=40*(.6+.4*k)*(1+(t>200?Math.sin(t*.15)*.05:0));c.save();c.translate(hx,hy);
+    const heart=(o,col)=>{c.fillStyle=col;c.beginPath();c.moveTo(o,r*.95+o);c.bezierCurveTo(-r*1.55+o,-r*.05+o,-r*.75+o,-r*1.25+o,o,-r*.4+o);c.bezierCurveTo(r*.75+o,-r*1.25+o,r*1.55+o,-r*.05+o,o,r*.95+o);c.fill()};
+    heart(5,'#9c0f14');heart(0,'#e8141c');c.fillStyle='rgba(255,255,255,.3)';c.beginPath();c.ellipse(-r*.55,-r*.45,r*.28,r*.15,-.6,0,7);c.fill();c.restore()}}
   // povo comemorando dos lados
   if(t>150){const P=[[70,'#e63946','#3a2414','#c68a5a'],[140,'#1d6fd8','#111','#8d5524'],[205,'#2e9e45','#6b3a1f','#f0c8a0'],[W-70,'#ffcc1a','#111','#8d5524'],[W-140,'#ff8a1c','#3a2414','#d39a62'],[W-205,'#7a3ea8','#6b3a1f','#f0c8a0']];
     P.forEach(([x,cl,hr,sk],i)=>{const j=Math.abs(Math.sin(t*.18+i))*16;pessoa(x,520-j,1.05,{cloth:cl,hair:hr,skin:sk,wave:1,ph:i})})}
@@ -982,8 +1001,8 @@ function drawFinal(){
     pessoa(W/2-190+(1-ease)*-260,506,1.25,{cloth:'#ffcc1a',dress:1,hair:'#3a2414',skin:'#d9a47a',long:40,wave:1,ph:1,name:'Kênia'});
     pessoa(W/2-110+(1-ease)*-220,506,.95,{cloth:'#ff8ad8',dress:1,hair:'#4a2a14',skin:'#e0b08a',long:30,bow:'#e63946',wave:1,ph:2,name:'Alice'});
     pessoa(W/2+125+(1-ease)*240,506,.85,{cloth:'#7dd3ff',dress:1,hair:'#4a2a14',skin:'#e0b08a',long:26,bow:'#ffcc1a',wave:1,ph:3,name:'Luísa'});}
-  if(mk>0&&FIN_M.complete){const hh=300*(.8+.2*mk),ww=hh*FIN_M.width/FIN_M.height,jump=t>330?Math.abs(Math.sin(t*.12))*8:0;
-    c.save();c.globalAlpha=mk;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(W/2,516,70,10,0,0,7);c.fill();c.drawImage(FIN_M,W/2-ww/2,516-hh-jump-(1-mk)*40,ww,hh);c.restore()}
+  if(mk>0&&FIN_M.complete){const hh=235*(.8+.2*mk),ww=hh*FIN_M.width/FIN_M.height,jump=t>330?Math.abs(Math.sin(t*.12))*8:0;
+    c.save();c.globalAlpha=mk;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(W/2,528,70,10,0,0,7);c.fill();c.drawImage(FIN_M,W/2-ww/2,528-hh-jump-(1-mk)*40,ww,hh);c.restore()}
   // textos
   if(t>330){const k=e((t-330)/20);c.save();c.globalAlpha=k;c.translate(W/2,70);c.scale(.8+.2*k,.8+.2*k);outlined('MARCÃO DO POVO',0,0,64,'#ffcc1a','center');c.restore();
     c.globalAlpha=k;outlined('Com a família e com o povo: asfalto já!',W/2,112,30,'#fff','center');c.globalAlpha=1}
