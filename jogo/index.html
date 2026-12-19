@@ -368,7 +368,9 @@ $('phases').innerHTML=LEVELS.map((l,i)=>'<div><b>Fase '+(i+1)+'</b>'+l.name+'</d
 /* ---------- som ---------- */
 let ac=null,FX=null;const sndT={};
 /* todos os efeitos passam por aqui: um compressor segura o volume quando muita coisa toca junto */
-function outFx(){if(!FX){const k=ac.createDynamicsCompressor();k.threshold.value=-18;k.ratio.value=6;FX=ac.createGain();FX.connect(k).connect(ac.destination)}return FX}
+function outFx(){if(!FX){const k=ac.createDynamicsCompressor();k.threshold.value=-18;k.ratio.value=6;FX=ac.createGain();FX.connect(k).connect(saidaFx())}return FX}
+let MSA=null;function saidaFx(){if(!IOS||!ac.createMediaStreamDestination)return ac.destination;
+  try{const d=ac.createMediaStreamDestination();MSA=new Audio();MSA.setAttribute('playsinline','');MSA.srcObject=d.stream;MSA.play().catch(()=>{});return d}catch(e){return ac.destination}}
 function snd(t){
   if(!ac)return;
   const nw=performance.now();if(nw-(sndT[t]||0)<60)return;sndT[t]=nw; // o mesmo som não empilha no mesmo instante
@@ -399,8 +401,8 @@ window.__som={get voz(){return voz},get diaT(){return diaT},sting,pararVoz,get S
 /* iPhone: sem isto, a chavinha do silencioso deixa o jogo mudo. Pede o som como mídia (igual vídeo) */
 let SIL=null;const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
 function somDeMidia(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
-  if(IOS){if(!SIL){SIL=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');SIL.loop=true;SIL.setAttribute('playsinline','');SIL.volume=.01}if(SIL.paused)SIL.play().catch(()=>{})}}
-function initAudio(){try{somDeMidia();if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();loadStings();startMusic()}catch(e){}}
+  if(IOS&&MSA&&MSA.paused)MSA.play().catch(()=>{});if(IOS){if(!SIL){SIL=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');SIL.loop=true;SIL.setAttribute('playsinline','');SIL.volume=.01}if(SIL.paused)SIL.play().catch(()=>{})}}
+function initAudio(){try{somDeMidia();if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();outFx();loadStings();startMusic()}catch(e){}}
 // o iPhone pausa o som quando o jogo sai da tela ou chega ligação: volta no próximo toque
 for(const ev of['pointerdown','touchend','keydown'])addEventListener(ev,()=>{if(ac&&ac.state!=='running'){somDeMidia();ac.resume()}},{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SIL)SIL.pause()}else if(ac&&musicOn){somDeMidia();ac.resume()}});
@@ -416,19 +418,25 @@ function getTrilha(){if(!trilha){trilha=new Audio(SOM+'jingle-marcao-do-povo.mp3
 function startMusic(){if(!musicOn||mode!=='party')return;const t=getTrilha();if(t.failed)return;t.play().catch(()=>{})}
 const STING={nome:'assinatura-cantada.mp3',vitoria:'assinatura-cantada-animada.mp3',inicio:'assinatura-inicio.mp3',poder:'assinatura-poder.mp3',diamante:'assinatura-diamante.mp3',limpeza:'assinatura-limpeza.mp3',fim:'assinatura-fim.mp3',abertura:'assinatura-abertura.mp3'};
 const SB={},SBp={};let voz=null,diaT=0;
-function loadStings(){for(const k in STING)if(!SBp[k])SBp[k]=fetch(SOM+STING[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(x=>{SB[k]=x}).catch(()=>{SBp[k]=null})}
+function loadStings(){if(IOS){for(const k in STING)elVoz(k);return}for(const k in STING)if(!SBp[k])SBp[k]=fetch(SOM+STING[k]).then(r=>r.arrayBuffer()).then(b=>new Promise((ok,no)=>ac.decodeAudioData(b,ok,no))).then(x=>{SB[k]=x}).catch(()=>{SBp[k]=null})}
 /* quando a voz canta, a música e os efeitos baixam; quando acaba, voltam */
 function duck(on){const t=ac?ac.currentTime:0;if(FX)FX.gain.setTargetAtTime(on?.5:1,t,.08);if(trilha&&!(VIOLA&&VIOLA.dk))trilha.volume=on?.06:.32}
-function pararVoz(){if(!voz)return;const v=voz;voz=null;try{v.g.gain.setTargetAtTime(0,ac.currentTime,.05);v.s.stop(ac.currentTime+.25)}catch(e){}duck(false)}
+function pararVoz(){if(!voz)return;const v=voz;voz=null;try{v.stop()}catch(e){}duck(false)}
+/* iPhone: as vozes tocam como mídia (elemento de áudio), que a chavinha do silencioso não corta */
+const SE={};function elVoz(k){if(!SE[k]){const a=new Audio(SOM+STING[k]);a.preload='auto';a.setAttribute('playsinline','');SE[k]=a}return SE[k]}
 function sting(k){if(!musicOn||!ac)return;try{
   const nw=performance.now(),buf=SB[k];
   if(k==='diamante'){ // o diamante não canta por cima de outra voz nem repete em sequência
-    if(voz||nw-diaT<1500||!buf)return;diaT=nw;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.45;s.buffer=buf;s.connect(g).connect(ac.destination);s.start();return}
+    if(voz||nw-diaT<1500)return;
+    if(IOS){diaT=nw;const a=elVoz(k);a.volume=.45;a.currentTime=0;a.play().catch(()=>{});return}
+    if(!buf)return;diaT=nw;const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=.45;s.buffer=buf;s.connect(g).connect(ac.destination);s.start();return}
   if(voz&&voz.k===k&&nw-voz.t<600)return; // mesma voz pedida duas vezes seguidas
+  if(IOS){pararVoz();const a=elVoz(k);a.volume=k==='poder'?.8:1;try{a.currentTime=0}catch(e){}
+    const v={k,t:nw,stop:()=>{a.pause()}};voz=v;duck(true);a.onended=a.onerror=()=>{if(voz===v){voz=null;duck(false)}};a.play().catch(()=>{if(voz===v){voz=null;duck(false)}});return}
   if(!buf){const t0=nw,pr=SBp[k];if(pr)pr.then(()=>{if(SB[k]&&performance.now()-t0<2500)sting(k)});return} // ainda carregando: toca assim que ficar pronto
   pararVoz();
   const s=ac.createBufferSource(),g=ac.createGain();g.gain.value=k==='poder'?.8:1;s.buffer=buf;s.connect(g).connect(ac.destination);
-  const v={k,s,g,t:nw};voz=v;duck(true);s.onended=()=>{if(voz===v){voz=null;duck(false)}};s.start();
+  const v={k,t:nw,stop:()=>{g.gain.setTargetAtTime(0,ac.currentTime,.05);s.stop(ac.currentTime+.25)}};voz=v;duck(true);s.onended=()=>{if(voz===v){voz=null;duck(false)}};s.start();
 }catch(e){}}
 function startChip(){
   if(!ac||mTimer||!musicOn)return;
