@@ -979,9 +979,9 @@ function drawFinal(){
   // família e Marcão do Povo no centro
   const mk=e((t-200)/40);
   if(t>260){const fk=e((t-260)/50),ease=1-(1-fk)**3;
-    pessoa(W/2-190+(1-ease)*-260,506,1.25,{cloth:'#ffcc1a',dress:1,hair:'#3a2414',skin:'#d9a47a',long:40,wave:1,ph:1});
-    pessoa(W/2-110+(1-ease)*-220,506,.95,{cloth:'#ff8ad8',dress:1,hair:'#4a2a14',skin:'#e0b08a',long:30,bow:'#e63946',wave:1,ph:2});
-    pessoa(W/2+125+(1-ease)*240,506,.85,{cloth:'#7dd3ff',dress:1,hair:'#4a2a14',skin:'#e0b08a',long:26,bow:'#ffcc1a',wave:1,ph:3});}
+    pessoa(W/2-190+(1-ease)*-260,506,1.25,{cloth:'#ffcc1a',dress:1,hair:'#3a2414',skin:'#d9a47a',long:40,wave:1,ph:1,name:'Kênia'});
+    pessoa(W/2-110+(1-ease)*-220,506,.95,{cloth:'#ff8ad8',dress:1,hair:'#4a2a14',skin:'#e0b08a',long:30,bow:'#e63946',wave:1,ph:2,name:'Alice'});
+    pessoa(W/2+125+(1-ease)*240,506,.85,{cloth:'#7dd3ff',dress:1,hair:'#4a2a14',skin:'#e0b08a',long:26,bow:'#ffcc1a',wave:1,ph:3,name:'Luísa'});}
   if(mk>0&&FIN_M.complete){const hh=300*(.8+.2*mk),ww=hh*FIN_M.width/FIN_M.height,jump=t>330?Math.abs(Math.sin(t*.12))*8:0;
     c.save();c.globalAlpha=mk;c.fillStyle='rgba(0,0,0,.35)';c.beginPath();c.ellipse(W/2,516,70,10,0,0,7);c.fill();c.drawImage(FIN_M,W/2-ww/2,516-hh-jump-(1-mk)*40,ww,hh);c.restore()}
   // textos
