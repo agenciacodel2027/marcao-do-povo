@@ -1150,9 +1150,11 @@ function make3D(){
     R.torso.rotation.z=cel?0:-P.lean*.8;
     R.head.rotation.z=cel?0:-P.head*.6;
     // comemorando ou no cipó: braços do desenho original (punho erguido); no resto: braços que dobram
-    const orig=!!(cel||e.vineHang);R.arm.visible=R.armB.visible=orig;R.AF.g.visible=R.AB.g.visible=!orig;
+    // o Marcão fica igual ao desenho (punho erguido e mão na cintura); só no soco e no canhão o braço erguido vai para frente
+    const strike=!e.vineHang&&!cel&&!e.dead&&((e.atkType==='punch'&&e.atk>0)||e.gunT>0);
+    R.arm.visible=!strike;R.armB.visible=true;R.AF.g.visible=strike;R.AB.g.visible=false;
     R.arm.rotation.z=0;R.armB.rotation.z=0;R.armB.position.z=1.5;
-    if(!orig){R.AF.g.rotation.z=P.ra;R.AF.k.rotation.z=P.re;R.AB.g.rotation.z=P.la;R.AB.k.rotation.z=P.le}
+    if(strike){R.AF.g.rotation.z=e.gunT>0?1.45:P.ra;R.AF.k.rotation.z=e.gunT>0?0:P.re}
     R.legF.rotation.z=cel?0:(P.rt-P.rk*.45)-LEGF0;
     R.legK.rotation.z=cel?0:(P.lt-P.lk*.45)-LEGK0;
     if(e.ride>0){R.legF.rotation.z=.75;R.legK.rotation.z=.35}
