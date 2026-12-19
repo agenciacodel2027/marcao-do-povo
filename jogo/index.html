@@ -1223,7 +1223,7 @@ function make3D(){
     // com os braços soltos usa o tronco com os ombros fechados (sem a manga do braço erguido e sem o corte do ombro de trás)
     {const solto=useF||useB||walking;R.mats[2].map=e.dir>0?(solto?SPRT.torsoPA:SPRT.torsoP):(solto?SPRT.torsoA:SPRT.torso)}
     if(R.ABx==null){R.ABx=R.AB.g.position.x;R.ABy=R.AB.g.position.y;R.AFx=R.AF.g.position.x}R.AB.g.position.x=R.ABx;R.AB.g.position.y=R.ABy;R.AB.g.position.z=useB?2.4:-2.5;
-    if(walking){const WA=window.__WA||{fx:-15,f0:.03,f1:.28,b0:-.02,b1:.32,bx:8};
+    if(walking){const WA=window.__WA||{fx:-58,f0:.03,f1:.28,b0:-.02,b1:.32,bx:8};
       // os dois braços balançam do lado do corpo: o da frente nunca cruza a camiseta e o de trás nunca some atrás do tronco
       R.AF.g.position.x=R.AFx+WA.fx;R.AF.g.rotation.z=WA.f0+Math.max(0,sw)*WA.f1;R.AF.k.rotation.z=.1+Math.max(0,sw)*.3;
       R.AB.g.position.x=R.ABx+WA.bx;R.AB.g.rotation.z=WA.b0-Math.max(0,sw)*WA.b1;R.AB.k.rotation.z=.12+Math.max(0,sw)*.25}
