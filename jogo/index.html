@@ -1340,15 +1340,19 @@ function make3D(){
       R.AF.g.position.x=R.AFx+WA.fx;R.AF.g.rotation.z=WA.f0+Math.max(0,sw)*WA.f1;R.AF.k.rotation.z=.1+Math.max(0,sw)*.3;
       R.AB.g.position.x=R.ABx+WA.bx;R.AB.g.rotation.z=WA.b0-Math.max(0,sw)*WA.b1;R.AB.k.rotation.z=.12+Math.max(0,sw)*.25}
     else if(R.AFx!=null)R.AF.g.position.x=R.AFx;
+    // soco com o braço erguido: o ombro entra por baixo da manga (sem corte)
+    R.AF.g.position.z=useF&&!useB?(window.__FZ??-.5):2.2;
     if(useF){if(ret){const t=ret/8;R.AF.g.rotation.z=2.75+(R.lastF-2.75)*t;R.AF.k.rotation.z=-.15+(R.lastFk+.15)*t}else{R.AF.g.rotation.z=gun?1.45:P.ra;R.AF.k.rotation.z=gun?0:P.re;R.lastF=R.AF.g.rotation.z;R.lastFk=R.AF.k.rotation.z}}
     // soco do braço da cintura: sai por trás do corpo, reto e comprido (direto de boxe); o outro braço fica em guarda perto do queixo
     const prB=punching?Math.sin(Math.PI*Math.min(1,1-e.atk/(e.atkDur||16))):0;
-    if(useB){if(ret){const t=ret/8;R.AB.g.position.x=R.ABx+420*t;R.AB.g.position.y=R.ABy+40*t;R.AB.g.position.z=-2.5;R.AB.g.rotation.z=-.5+(1.7+.5)*t;R.AB.k.rotation.z=.6*(1-t)}
-      else{const q=Math.max(.35,prB);R.AB.g.position.x=R.ABx+300+120*q;R.AB.g.position.y=R.ABy+40;R.AB.g.position.z=-2.5;R.AB.g.rotation.z=1.05+.65*q;R.AB.k.rotation.z=.9*(1-q)-.05;R.lastB=R.AB.g.rotation.z;
-        R.arm.visible=false;R.AF.g.visible=true;R.AF.g.position.z=2.2;R.AF.g.rotation.z=.55;R.AF.k.rotation.z=2.45}}
+    // soco cruzado: o braço da cintura sai do próprio ombro e cruza na FRENTE do peito (a manga nunca fica vazia)
+    const PB=window.__PB||{x:40,y:0,z:2.6};
+    if(useB){if(ret){const t=ret/8;R.AB.g.position.x=R.ABx+PB.x*t;R.AB.g.position.y=R.ABy+PB.y*t;R.AB.g.position.z=PB.z;R.AB.g.rotation.z=-.5+(1.7+.5)*t;R.AB.k.rotation.z=.6*(1-t)}
+      else{const q=Math.max(.35,prB);R.AB.g.position.x=R.ABx+PB.x*q;R.AB.g.position.y=R.ABy+PB.y;R.AB.g.position.z=PB.z;R.AB.g.rotation.z=(PB.r0??1.05)+(PB.r1??.65)*q;R.AB.k.rotation.z=(PB.k0??.9)*(1-q)+(PB.k1??-.05);R.lastB=R.AB.g.rotation.z;
+        R.arm.visible=false;R.AF.g.visible=true;R.AF.g.position.z=-.5;R.AF.g.rotation.z=.55;R.AF.k.rotation.z=2.45}}
     // corpo acompanha o soco: inclina, o ombro vai junto e ele dá um passinho à frente
     const pr=punching?Math.sin(Math.PI*Math.min(1,1-e.atk/(e.atkDur||16))):0;
-    if(pr){R.torso.rotation.z-=.14*pr;R.up.position.x=70*pr}else R.up.position.x=0;
+    if(pr){R.torso.rotation.z-=.14*pr;R.up.position.x=(useB?120:70)*pr}else R.up.position.x=0;
     // parado: respira de leve e mexe um pouquinho, como lutador
     const idle=!e.moving&&!punching&&!gun&&!(e.atkType&&e.atk>0)&&!e.dead&&!cel&&!e.vineHang&&!(e.z>2)&&!e.ride;
     if(idle){const b=Math.sin(frame*.07+(e.ph||0));R.up.scale.y=1+.012*b;R.torso.rotation.z+=.012*b;R.arm.rotation.z=.035*Math.sin(frame*.07+1);R.armB.rotation.z=.02*b;R.head.rotation.z+=.01*Math.sin(frame*.05)}
