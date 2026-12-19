@@ -142,7 +142,7 @@ html.travado .top{margin:0 0 4px;justify-content:flex-end}
   <div><b>Andar:</b> <kbd>←</kbd><kbd>→</kbd><kbd>↑</kbd><kbd>↓</kbd> ou <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></div>
   <div><b>Correr:</b> segure <kbd>Shift</kbd> · <b>Som:</b> <kbd>M</kbd></div>
   <div><b>Soco:</b> <kbd>J</kbd> · <b>Chute:</b> <kbd>K</kbd> · <b>Pulo:</b> <kbd>Espaço</kbd></div>
-  <div><b>Ônibus atolado:</b> monte no tatu gigante <kbd>U</kbd>, vá para trás do ônibus e segure <kbd>→</kbd> para empurrar.</div>
+  <div><b>Ônibus e caminhão atolados:</b> monte no tatu gigante <kbd>U</kbd>, vá para trás e segure <kbd>→</kbd> para empurrar.</div>
   <div><b>Canhão de asfalto:</b> <kbd>I</kbd> atira bolotas de piche. No helicóptero do Barão ele mira sozinho para cima.</div>
   <div><b>Tatu gigante:</b> <kbd>U</kbd> quando a barra marrom encher. O Marcão monta no tatu, atropela os capangas e tapa os buracos.</div>
   <div><b>Poder "Asfalto Já":</b> <kbd>L</kbd>. A barra amarela enche quando você bate nos inimigos.</div>
@@ -163,6 +163,7 @@ const LEVELS=[
  {name:'Selva do cipó',tip:'Pule de cipó em cipó. Não caia na boca do jacaré!',type:'vine'},
  {name:'BR-352: estrada de terra',tip:'O ônibus da Santa Rosa atolou na terra!',sign:['BR-352','Estrada de terra: asfalto já!'],sky:['#f08a4b','#ffd98a'],far:'#c96f52',bld:'#6b3a2a',win:'#ffe28a',ground:['#c99a5b','#8a6232'],sun:'#fff1b8',holes:1,hills:1,dust:1,waves:[['t','c'],['bus'],['c','t','c'],['b']]},
  {name:'BR-365: pedágio não!',tip:'Os corruptos querem colocar pedágio na BR-365.',sign:['BR-365','Pedágio não!'],paved:1,sky:['#0c2340','#2f6c8f'],far:'#1d4560',bld:'#0b1a2a',win:'#7fd3ff',ground:['#55555c','#2c2c31'],moon:1,toll:1,waves:[['c','n','c'],['b','t','c','n'],['b','c','n','t']]},
+ {name:'LMG-738: Serra do Douradinho',tip:'Um caminhão atolou na subida da serra! Bora desatolar!',sign:['DOURADINHO','Serra da LMG-738: asfalto já!'],sky:['#6f8fa8','#c9d6dd'],far:'#5d7a5a',bld:'#3f5a3c',win:'#ffe28a',ground:['#a0522d','#6b3a1f'],rain:1,hills:1,holes:1,waves:[['t','c'],['truck'],['t','n','t'],['b','c']]},
  {name:'Fazenda do Barão do Buraco',tip:'O chefão da corrupção guardou o dinheiro do asfalto.',sky:['#1e0404','#9a1d12'],far:'#4a0c08',bld:'#120202',win:'#ff6a3d',ground:['#6b4a32','#2e1e12'],moon:1,hills:1,holes:1,waves:[['c','t','c'],['boss']]}
 ];
 const TYPES={
@@ -518,7 +519,7 @@ function startLevel(i){
 function nextWave(){
   wave++;
   if(wave>=LEVELS[L].waves.length)return levelClear();
-  if(LEVELS[L].waves[wave][0]==='bus'){busEv={x:600,y:430,push:0,state:'stuck',v:0};pop(W/2,260,'O ônibus atolou!','#fff',40);return}
+  const wk=LEVELS[L].waves[wave][0];if(wk==='bus'||wk==='truck'){busEv={x:600,y:430,push:0,state:'stuck',v:0,kind:wk};pop(W/2,260,wk==='truck'?'O caminhão atolou na serra!':'O ônibus atolou!','#fff',40);return}
   spawnWave();
   if(LEVELS[L].waves[wave][0]==='boss')pop(W/2,260,'CHEFÃO!','#ff3b1f',54);
 }
@@ -836,7 +837,7 @@ function updateBus(){
     if(tatu.charge<100&&p.ride<=0)tatu.charge=100;
     if(behind&&p.ride>0){p.x=Math.min(p.x,b.x-190);if(keys.right){b.push+=.55;p.ride=Math.max(p.ride,60);if(frame%6===0){spark(b.x-150,b.y-40,'#d9b27a');shake=3;snd('hit')}}}
     if(frame%8===0)fx.push({x:b.x-120+Math.random()*240,y:b.y-6,vx:(Math.random()-.5)*2,vy:-1.5,life:30,col:'rgba(201,154,91,.8)'});
-    if(b.push>=100){b.state='go';b.v=0;score+=1000;snd('win');pop(b.x,b.y-200,'VALEU, MARCÃO!','#fff',44);pop(b.x,b.y-240,'ÊÊÊÊ! AS CRIANÇAS VÃO PRA ESCOLA!','#ffcc1a',30);pop(b.x,b.y-160,'+1000','#ffcc1a',30)}
+    if(b.push>=100){b.state='go';b.v=0;score+=1000;snd('win');pop(b.x,b.y-200,'VALEU, MARCÃO!','#fff',44);pop(b.x,b.y-240,b.kind==='truck'?'O CAMINHÃO SUBIU A SERRA!':'ÊÊÊÊ! AS CRIANÇAS VÃO PRA ESCOLA!','#ffcc1a',30);pop(b.x,b.y-160,'+1000','#ffcc1a',30)}
   }else{
     b.v=Math.min(9,b.v+.15);b.x+=b.v;
     if(b.x>W+260)busEv=null;
@@ -844,7 +845,7 @@ function updateBus(){
 }
 function drawBus(ui){
   const b=busEv,x=b.x-150,y=b.y-130,go=b.state==='go';
-  if(ui){if(!go){bar(b.x-100,y-46,200,12,b.push/100,'#ffcc1a','#3a3300');if(b.hint||(frame>>5)%2)outlined(b.riding?(b.hint?'Segure ➜ para empurrar com o tatu!':'Leve o tatu para trás do ônibus ⬅'):'Monte no tatu gigante (U) para empurrar!',b.x,y-58,24,'#fff','center')}return}
+  if(ui){if(!go){bar(b.x-100,y-46,200,12,b.push/100,'#ffcc1a','#3a3300');if(b.hint||(frame>>5)%2)outlined(b.riding?(b.hint?'Segure ➜ para empurrar com o tatu!':'Leve o tatu para trás do '+(b.kind==='truck'?'caminhão':'ônibus')+' ⬅'):'Monte no tatu gigante (U) para empurrar!',b.x,y-58,24,'#fff','center')}return}
   c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(b.x,b.y,170,14,0,0,7);c.fill();
   c.fillStyle='#f4f4f4';c.beginPath();c.roundRect(x,y,300,112,12);c.fill();
   c.fillStyle='#1f8a4c';c.fillRect(x,y+70,300,16);c.fillStyle='#ffcc1a';c.fillRect(x,y+86,300,6);
@@ -856,7 +857,7 @@ function drawBus(ui){
   for(const wx of[x+60,x+240]){c.fillStyle='#111';c.beginPath();c.arc(wx,b.y-8+sink,22,0,7);c.fill();c.fillStyle='#888';c.beginPath();c.arc(wx,b.y-8+sink,8,0,7);c.fill()}
   if(!go){c.fillStyle='#b08048';c.beginPath();c.ellipse(b.x,b.y+6,175,20,0,Math.PI,0);c.fill();
     bar(b.x-100,y-26,200,12,b.push/100,'#ffcc1a','#3a3300');
-    if(b.hint||(frame>>5)%2)outlined(b.riding?(b.hint?'Segure ➜ para empurrar com o tatu!':'Leve o tatu para trás do ônibus ⬅'):'Monte no tatu gigante (U) para empurrar!',b.x,y-38,24,'#fff','center');}
+    if(b.hint||(frame>>5)%2)outlined(b.riding?(b.hint?'Segure ➜ para empurrar com o tatu!':'Leve o tatu para trás do '+(b.kind==='truck'?'caminhão':'ônibus')+' ⬅'):'Monte no tatu gigante (U) para empurrar!',b.x,y-38,24,'#fff','center');}
 }
 function drawTatu(x,y,dir,jump,sc){
   const j=jump||0,S=sc||1;
@@ -1017,7 +1018,13 @@ function make3D(){
 
   /* ---- texturas ---- */
   const TX={};
-  TX.shirt=tex(256,224,(g,w,h)=>{g.fillStyle='#f6f6f4';g.fillRect(0,0,w,h);g.save();g.translate(w/2,0);g.rotate(-.12);g.textAlign='center';g.lineJoin='round';g.lineWidth=12;g.strokeStyle='#111';g.fillStyle='#ffcc1a';g.font='64px '+FONT;g.strokeText('ASFALTO',0,78);g.fillText('ASFALTO',0,78);g.font='104px '+FONT;g.strokeText('JÁ',-6,170);g.fillText('JÁ',-6,170);g.restore();g.fillStyle='#1a1a1a';g.beginPath();g.moveTo(20,214);g.quadraticCurveTo(120,150,246,170);g.lineTo(246,196);g.quadraticCurveTo(130,180,60,222);g.closePath();g.fill();g.strokeStyle='#ffcc1a';g.lineWidth=5;g.setLineDash([16,12]);g.beginPath();g.moveTo(44,214);g.quadraticCurveTo(130,168,244,183);g.stroke()});
+  TX.shirt=tex(256,224,(g,w,h)=>{g.fillStyle='#f6f6f4';g.fillRect(0,0,w,h);g.textAlign='center';g.lineJoin='round';
+  // camiseta MARCÃO DO POVO: M amarelo com contorno azul, nome em branco e azul, faixa verde e amarela
+  g.font='118px '+FONT;g.lineWidth=16;g.strokeStyle='#123a7a';g.strokeText('M',w/2,112);g.fillStyle='#ffd21a';g.fillText('M',w/2,112);
+  g.font='46px '+FONT;g.lineWidth=10;g.strokeStyle='#123a7a';g.strokeText('MARCÃO',w/2,158);g.fillStyle='#ffffff';g.fillText('MARCÃO',w/2,158);
+  g.fillStyle='#123a7a';g.beginPath();g.roundRect?g.roundRect(46,164,164,40,10):g.rect(46,164,164,40);g.fill();g.font='38px '+FONT;g.fillStyle='#ffd21a';g.fillText('DO POVO',w/2,198);
+  g.fillStyle='#2e9e45';g.beginPath();g.moveTo(40,214);g.quadraticCurveTo(128,196,216,208);g.lineTo(216,216);g.quadraticCurveTo(128,206,40,222);g.fill();
+  g.fillStyle='#ffd21a';g.beginPath();g.moveTo(40,222);g.quadraticCurveTo(128,208,216,216);g.lineTo(216,222);g.quadraticCurveTo(128,214,40,224);g.fill()});
   TX.tattoo=tex(64,64,(g,w,h)=>{g.fillStyle='#d6a27a';g.fillRect(0,0,w,h);g.strokeStyle='#3a3a44';g.lineWidth=3;g.beginPath();g.moveTo(8,50);g.bezierCurveTo(20,10,40,60,56,14);g.stroke();g.beginPath();g.arc(26,30,7,0,7);g.stroke();g.beginPath();g.moveTo(10,20);g.lineTo(22,12);g.stroke()});
   TX.straw=tex(128,64,(g,w,h)=>{g.fillStyle='#e2c07a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){g.strokeStyle=y%8?'#c9a35e':'#f0d495';g.lineWidth=2;g.beginPath();g.moveTo(0,y);g.lineTo(w,y+2);g.stroke()}for(let x=0;x<w;x+=6){g.strokeStyle='rgba(120,80,30,.35)';g.beginPath();g.moveTo(x,0);g.lineTo(x+3,h);g.stroke()}});
   TX.straw.wrapS=TX.straw.wrapT=T3.RepeatWrapping;TX.straw.repeat.set(3,1);
@@ -1234,7 +1241,7 @@ function make3D(){
     const sh=e.gunT>0&&!e.vineHang;R.gunHand.visible=sh;R.flash.visible=sh&&e.gunT>9;
   }
   function makeRig(o){
-    if(o.hero)return makeHeroSprite(o);
+    if(o.hero&&!/boneco=novo/.test(location.search))return makeHeroSprite(o);
     const root=new T3.Group(),face=new T3.Group(),body=new T3.Group(),hip=new T3.Group();
     root.add(face);face.add(body);body.add(hip);
     const pantsM=o.jeans?mat('#ffffff',{map:TX.jeans}):o.pants;
@@ -1340,6 +1347,21 @@ function make3D(){
     const wheels=[];for(const x of[-95,95])for(const z of[-44,44]){const w=part(g,cyl(21,21,14,20),'#151515',{p:[x,21,z],r:[Math.PI/2,0,0]});part(w,cyl(8,8,15,12),'#9a9a9a',{ol:false});wheels.push(w)}
     const mud=part(g,geo('mud',()=>new T3.SphereGeometry(1,24,10,0,Math.PI*2,0,Math.PI/2)),'#8a6232',{s:[200,26,70],ol:false});
     return{g,body,wheels,mud}}
+  // caminhão boiadeiro/carga atolado na Serra do Douradinho
+  function makeTruck(){const g=new T3.Group(),body=new T3.Group();g.add(body);
+    part(body,box(190,96,92),'#8a5a2b',{p:[-50,74,0]});
+    for(let k=0;k<5;k++)part(body,box(192,5,93),'#6b4220',{p:[-50,40+k*18,0],ol:false});
+    part(body,box(196,8,96),'#4a2e14',{p:[-50,124,0],ol:false});
+    part(body,box(80,84,90),'#c1121f',{p:[90,64,0]});
+    part(body,box(6,34,76),'#8fd3ff',{p:[131,82,0],ol:false});
+    for(const z of[-46,46])part(body,box(40,28,2),'#8fd3ff',{p:[96,84,z],ol:false});
+    part(body,box(10,16,92),'#222',{p:[132,34,0],ol:false});
+    for(const z of[-30,30])part(body,box(3,8,12),'#ffe28a',{p:[134,46,z],ol:false});
+    part(body,box(270,8,96),'#2a2a2a',{p:[0,26,0],ol:false});
+    const wheels=[];for(const x of[-110,-60,90])for(const z of[-44,44]){const w=part(g,cyl(22,22,14,20),'#151515',{p:[x,22,z],r:[Math.PI/2,0,0]});part(w,cyl(8,8,15,12),'#9a9a9a',{ol:false});wheels.push(w)}
+    const mud=part(g,geo('mud',()=>new T3.SphereGeometry(1,24,10,0,Math.PI*2,0,Math.PI/2)),'#7a3e1c',{s:[200,26,70],ol:false});
+    return{g,body,wheels,mud}}
+  let TRUCK=null;
   function makeHeli(){const g=new T3.Group(),f=new T3.Group();g.add(f);
     part(f,sph(1,24),'#c1121f',{s:[62,34,38]});
     const sideT=new T3.MeshToonMaterial({map:TX.heli,gradientMap:GM,transparent:true});
@@ -1516,7 +1538,7 @@ function make3D(){
     if(cur!==L){if(cur>=0)SCN[cur].visible=false;if(!SCN[L]){SCN[L]=buildJungle();sc.add(SCN[L])}SCN[L].visible=true;cur=L;const l=SCN[L].userData.light;sun.color.setHex(l[0]);sun.intensity=l[1];hemi.color.setHex(l[2]);hemi.intensity=l[3];VJ.scr=-1}
     if(VJ.scr!==V.s){if(VJ.isl)SCN[L].remove(VJ.isl.g);VJ.isl=islandSet(V.s);SCN[L].add(VJ.isl.g);VJ.scr=V.s}
     SCN[L].userData.water.offset.x=(frame*.0006)%1;
-    if(TT)TT.root.visible=false;if(HELI)HELI.g.visible=false;if(BUS)BUS.g.visible=false;if(party.asph)party.asph.visible=false;
+    if(TT)TT.root.visible=false;if(HELI)HELI.g.visible=false;if(BUS)BUS.g.visible=false;if(TRUCK)TRUCK.g.visible=false;if(party.asph)party.asph.visible=false;
     for(const P of Object.values(POOLS)){P.i=0;for(const m of P.list)m.visible=false}
     const S=VS[V.s];
     // cipós balançando
@@ -1565,8 +1587,8 @@ function make3D(){
     if(h){if(!HELI){HELI=makeHeli();sc.add(HELI.g)}HELI.g.visible=true;const [X,Y,Z]=W3(h.x,h.y,h.z+40);HELI.g.position.set(X,Y,Z);HELI.f.rotation.y=h.dir>0?-.25:Math.PI+.25;HELI.rot.rotation.y+=.9;HELI.tr.rotation.z+=.8;HELI.f.rotation.x=h.dead?h.dying*.2:0;HELI.f.rotation.z=h.dead?-.5:Math.sin(frame*.05)*.05;HELI.g.visible=!(h.hurt>0&&(frame>>1)%2)}
     else if(HELI)HELI.g.visible=false;
     // ônibus
-    if(busEv){if(!BUS){BUS=makeBus();sc.add(BUS.g)}BUS.g.visible=true;const b=busEv,[X,Y,Z]=W3(b.x,b.y,0);BUS.g.position.set(X,Y,Z);const go=b.state==='go';if(BUS.g.userData.side)BUS.g.userData.side.material.map=go||b.push>85?TX.busFeliz:TX.bus;BUS.body.position.y=go?Math.abs(Math.sin(frame*.4))*2:-10;BUS.mud.visible=!go;for(const w of BUS.wheels){w.position.y=go?21:11;w.rotation.y-=go?b.v*.05:0}}
-    else if(BUS)BUS.g.visible=false;
+    if(busEv){if(TRUCK)TRUCK.g.visible=false;if(BUS)BUS.g.visible=false;const tk=busEv.kind==='truck';let M=tk?TRUCK:BUS;if(!M){M=tk?makeTruck():makeBus();sc.add(M.g);if(tk)TRUCK=M;else BUS=M}const BUSx=M;M.g.visible=true;const b=busEv,[X,Y,Z]=W3(b.x,b.y,0);M.g.position.set(X,Y,Z);const go=b.state==='go';if(M.g.userData.side)M.g.userData.side.material.map=go||b.push>85?TX.busFeliz:TX.bus;M.body.position.y=go?Math.abs(Math.sin(frame*.4))*2:-10;M.mud.visible=!go;for(const w of M.wheels){w.position.y=go?21:11;w.rotation.y-=go?b.v*.05:0}}
+    else{if(BUS)BUS.g.visible=false;if(TRUCK)TRUCK.g.visible=false}
     // sacos, piche, buracos
     for(const s of shots){const m=pool('bag',mkBag),[X,Y,Z]=W3(s.x,s.y,s.z);m.position.set(X,Y,Z);m.rotation.y=frame*.1}
     for(const t of tars){const m=pool('tar',mkTar),[X,Y,Z]=W3(t.x,t.y,t.z);m.position.set(X,Y,Z)}
@@ -1620,7 +1642,7 @@ function menu(){
   mode='menu';L=0;en=[];shots=[];p=newPlayer();p.x=W/2;p.y=450;
   const btns=[{l:'Começar',f:()=>startLevel(0)}];
   if(save.unlocked>0)btns.push({l:'Continuar da fase '+(save.unlocked+1),f:()=>{score=0;startLevel(save.unlocked)}});
-  showOv('Marcão do Povo','O Barão do Buraco e os políticos corruptos sumiram com o dinheiro do asfalto! Com o tatu, seu amigo de luta, atravesse 5 fases: lute com os capangas, pule de cipó em cipó por cima dos jacarés, desatole o ônibus da Santa Rosa, monte no tatu gigante e derrube o helicóptero do chefão com o canhão de asfalto.'+(save.best?' Recorde: '+save.best+' pontos.':''),btns,true);
+  showOv('Marcão do Povo','O Barão do Buraco e os políticos corruptos sumiram com o dinheiro do asfalto! Com o tatu, seu amigo de luta, atravesse 6 fases: lute com os capangas, pule de cipó em cipó por cima dos jacarés, desatole o ônibus da Santa Rosa, monte no tatu gigante e derrube o helicóptero do chefão com o canhão de asfalto.'+(save.best?' Recorde: '+save.best+' pontos.':''),btns,true);
 }
 
 /* ---------- controles ---------- */
