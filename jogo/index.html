@@ -2,7 +2,7 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="description" content="Jogo do Marcão do Povo: o Marcão e o tatu contra o barro, os jacarés e os corruptos. Asfalto já!">
 <link rel="icon" href="../img/favicon.svg?v=2" type="image/svg+xml">
 <title>Marcão do Povo</title>
@@ -45,6 +45,17 @@ kbd{display:inline-block;border:2px solid #111;border-bottom-width:4px;padding:0
 .pad .p{background:#ffffff}
 @media (hover:none),(max-width:700px){.pad{display:flex}}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
+/* celular: a página do jogo fica travada (sem zoom, sem rolar, sem puxar para recarregar) */
+html,body{overscroll-behavior:none}
+.box,.box canvas,.pad,.pad *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+html.travado,html.travado body{overflow:hidden;height:100%;position:fixed;inset:0;width:100%;touch-action:none}
+html.travado main{height:100svh;overflow:hidden}
+#cheia{display:none}
+html.toque #cheia{display:inline-block}
+:fullscreen main,html.travado main{max-width:none}
+html.travado h1,html.travado .sub,html.travado .ia,html.travado .voltar,html.travado .help,html.travado .phases{display:none}
+html.travado main{padding:max(4px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) 4px max(6px,env(safe-area-inset-left))}
+html.travado .top{margin:0 0 4px;justify-content:flex-end}
 .ia{margin:0 0 8px;font-size:12px;opacity:.75}
 .voltar{display:inline-block;margin:0 0 6px;color:inherit;font-weight:700;text-decoration:none;border-bottom:2px solid currentColor}
 /* celular em pé */
@@ -83,7 +94,7 @@ kbd{display:inline-block;border:2px solid #111;border-bottom-width:4px;padding:0
 <main>
 <a class="voltar" href="../">&#8592; Voltar para o site</a>
 <h1>Marcão do Povo</h1>
-<div class="top"><p class="sub">O Marcão do Povo e o tatu contra o barro, os jacarés e os corruptos. Asfalto já!</p><div><button id="pause" aria-pressed="false">Pausar (P)</button> <button id="mute" aria-pressed="false">Som: ligado</button></div></div>
+<div class="top"><p class="sub">O Marcão do Povo e o tatu contra o barro, os jacarés e os corruptos. Asfalto já!</p><div><button id="pause" aria-pressed="false">Pausar (P)</button> <button id="mute" aria-pressed="false">Som: ligado</button> <button id="cheia">Tela cheia</button></div></div>
 <p class="ia">Personagem desenhado com ajuda de inteligência artificial.</p>
 <div class="box" id="box">
   <canvas id="g3" width="960" height="540" aria-hidden="true"></canvas>
@@ -1159,11 +1170,15 @@ function make3D(){
     const punching=!e.vineHang&&!cel&&!e.dead&&e.atkType==='punch'&&e.atk>0,gun=!e.vineHang&&!cel&&!e.dead&&e.gunT>0;
     if(punching&&!R.wasP)R.side=!R.side;R.wasP=punching;
     const useB=punching&&R.side&&!gun,useF=(punching&&!useB)||gun;
-    R.arm.visible=!useF;R.armB.visible=!useB;R.AF.g.visible=useF;R.AB.g.visible=useB;
-    const sw=(e.moving&&!e.ride&&!cel&&!e.vineHang&&!e.dead)?Math.sin(e.walk||0):0;
-    R.arm.rotation.z=sw*.16;R.armB.rotation.z=-sw*.1;R.armB.position.z=1.5;
+    // andando: os dois braços soltos ao lado do corpo, balançando um para frente e o outro para trás
+    const walking=e.moving&&!e.ride&&!cel&&!e.vineHang&&!e.dead&&!punching&&!gun&&!(e.atkType&&e.atk>0)&&!(e.z>2);
+    const sw=walking?Math.sin(e.walk||0):0;
+    R.arm.visible=!useF&&!walking;R.armB.visible=!useB&&!walking;R.AF.g.visible=useF||walking;R.AB.g.visible=useB||walking;
+    R.arm.rotation.z=0;R.armB.rotation.z=0;R.armB.position.z=1.5;
+    if(R.ABx==null)R.ABx=R.AB.g.position.x;R.AB.g.position.x=R.ABx;R.AB.g.position.z=useB?2.4:-2.5;
+    if(walking){R.AF.g.rotation.z=sw>0?sw*.45:sw*.1;R.AF.k.rotation.z=.12+Math.max(0,sw)*.3;R.AB.g.rotation.z=-sw*.5;R.AB.k.rotation.z=.15+Math.max(0,-sw)*.3}
     if(useF){R.AF.g.rotation.z=gun?1.45:P.ra;R.AF.k.rotation.z=gun?0:P.re}
-    if(useB){if(R.ABx==null)R.ABx=R.AB.g.position.x;R.AB.g.position.x=R.ABx+190;R.AB.g.rotation.z=Math.max(P.ra,1)+.35;R.AB.k.rotation.z=P.re*.15}
+    if(useB){R.AB.g.position.x=R.ABx+190;R.AB.g.rotation.z=Math.max(P.ra,1)+.35;R.AB.k.rotation.z=P.re*.15}
     R.legF.rotation.z=cel?0:(P.rt-P.rk*.45)-LEGF0;
     R.legK.rotation.z=cel?0:(P.lt-P.lk*.45)-LEGK0;
     if(e.ride>0){R.legF.rotation.z=.75;R.legK.rotation.z=.35}
@@ -1538,10 +1553,23 @@ function loop(t){acc+=Math.min(t-last,100);last=t;while(acc>=1000/60){if(!window
 function showOv(t,txtp,btns,withName){
   $('ovT').textContent=t;$('ovP').textContent=txtp;$('ovName').hidden=!withName;
   const b=$('ovB');b.innerHTML='';
-  btns.forEach(x=>{const el=document.createElement('button');el.textContent=x.l;el.onclick=()=>{initAudio();x.f()};b.appendChild(el)});
+  btns.forEach(x=>{const el=document.createElement('button');el.textContent=x.l;el.onclick=()=>{initAudio();travar();x.f()};b.appendChild(el)});
   $('ov').hidden=false;setTimeout(()=>b.querySelector('button')?.focus(),50);
 }
 function hideOv(){$('ov').hidden=true}
+/* celular: trava a página e entra em tela cheia quando o jogo começa */
+const TOQUE=matchMedia('(hover:none),(pointer:coarse)').matches;if(TOQUE)document.documentElement.classList.add('toque');
+function telaCheia(){const d=document.documentElement,r=d.requestFullscreen||d.webkitRequestFullscreen;
+  if(!document.fullscreenElement&&!document.webkitFullscreenElement&&r){try{const pr=r.call(d,{navigationUI:'hide'});if(pr&&pr.then)pr.then(()=>{try{screen.orientation.lock('landscape').catch(()=>{})}catch(_){}}).catch(()=>{})}catch(_){}}}
+function travar(){if(!TOQUE)return;document.documentElement.classList.add('travado');scrollTo(0,0);telaCheia()}
+$('cheia').addEventListener('click',()=>{if(document.fullscreenElement||document.webkitFullscreenElement){(document.exitFullscreen||document.webkitExitFullscreen).call(document)}else{travar();telaCheia()}});
+const fsTxt=()=>{$('cheia').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'Sair da tela cheia':'Tela cheia'};
+document.addEventListener('fullscreenchange',fsTxt);document.addEventListener('webkitfullscreenchange',fsTxt);
+// sem zoom de pinça, de dois toques e sem a página andar com o dedo
+for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventListener(ev,e=>e.preventDefault(),{passive:false});
+document.addEventListener('touchmove',e=>{if(e.touches.length>1||(document.documentElement.classList.contains('travado')&&!e.target.closest('.card')))e.preventDefault()},{passive:false});
+let lastTap=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTap<350&&!e.target.closest('input'))e.preventDefault();lastTap=t},{passive:false});
+document.addEventListener('dblclick',e=>e.preventDefault());
 function menu(){
   mode='menu';L=0;en=[];shots=[];p=newPlayer();p.x=W/2;p.y=450;
   const btns=[{l:'Começar',f:()=>startLevel(0)}];
