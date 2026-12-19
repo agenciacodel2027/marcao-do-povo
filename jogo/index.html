@@ -994,9 +994,11 @@ function make3D(){
   const sc=new T3.Scene();
   const hemi=new T3.HemisphereLight(0xffffff,0x3a3020,.7);sc.add(hemi);
   const sun=new T3.DirectionalLight(0xffffff,.8);sun.position.set(-350,800,520);sun.castShadow=true;
-  sun.shadow.mapSize.set(MOB?1536:2048,MOB?1536:2048);Object.assign(sun.shadow.camera,{left:-760,right:760,top:760,bottom:-760,near:10,far:3000});sun.shadow.bias=-.0006;sun.shadow.normalBias=.6;
+  sun.shadow.mapSize.set(MOB?2048:4096,MOB?2048:4096);Object.assign(sun.shadow.camera,{left:-760,right:760,top:760,bottom:-760,near:10,far:3000});sun.shadow.bias=-.0006;sun.shadow.normalBias=.6;
   sc.add(sun);sc.add(sun.target);
-  const GM=new T3.DataTexture(new Uint8Array([95,175,255]),3,1,T3.RedFormat);GM.minFilter=GM.magFilter=T3.NearestFilter;GM.needsUpdate=true;
+  // luz de contorno por trás: destaca a silhueta dos bonecos e objetos
+  const rim=new T3.DirectionalLight(0xfff2d6,.35);rim.position.set(500,300,-600);sc.add(rim);
+  const GM=new T3.DataTexture(new Uint8Array([88,138,188,226,255]),5,1,T3.RedFormat);GM.minFilter=GM.magFilter=T3.NearestFilter;GM.needsUpdate=true;
   const MC=new Map(),GC=new Map();
   const mat=(col,o)=>{const k=col+(o?JSON.stringify(o):'');if(!MC.has(k))MC.set(k,new T3.MeshToonMaterial(Object.assign({color:col,gradientMap:GM},o||{})));return MC.get(k)};
   const OL=new T3.MeshBasicMaterial({color:0x0d0d0d,side:T3.BackSide});
@@ -1029,7 +1031,11 @@ function make3D(){
   TX.straw=tex(128,64,(g,w,h)=>{g.fillStyle='#e2c07a';g.fillRect(0,0,w,h);for(let y=0;y<h;y+=4){g.strokeStyle=y%8?'#c9a35e':'#f0d495';g.lineWidth=2;g.beginPath();g.moveTo(0,y);g.lineTo(w,y+2);g.stroke()}for(let x=0;x<w;x+=6){g.strokeStyle='rgba(120,80,30,.35)';g.beginPath();g.moveTo(x,0);g.lineTo(x+3,h);g.stroke()}});
   TX.straw.wrapS=TX.straw.wrapT=T3.RepeatWrapping;TX.straw.repeat.set(3,1);
   TX.jeans=tex(64,64,(g,w,h)=>{g.fillStyle='#2c5aa0';g.fillRect(0,0,w,h);for(let k=0;k<400;k++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.08)':'rgba(0,0,0,.1)';g.fillRect(Math.random()*w,Math.random()*h,2,1)}g.strokeStyle='#d9b23a';g.lineWidth=2;g.beginPath();g.moveTo(w*.7,0);g.lineTo(w*.7,h);g.stroke()});
-  TX.shell=tex(256,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#d9c4a6');gr.addColorStop(1,'#8f775c');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='#5d4a38';g.lineWidth=5;for(let x=10;x<w;x+=26){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}g.fillStyle='rgba(255,255,255,.18)';for(let x=0;x<w;x+=13)for(let y=6;y<h;y+=14)g.fillRect(x+3,y,7,5)});
+  // casca de tatu-galinha: escamas pequenas arredondadas, cinza-amarronzado, mais claro em cima
+  TX.shell=tex(512,256,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#cdb79a');gr.addColorStop(.6,'#9e8a72');gr.addColorStop(1,'#6f5e4c');g.fillStyle=gr;g.fillRect(0,0,w,h);
+    for(let y=4,row=0;y<h;y+=11,row++)for(let x=(row%2)*7;x<w;x+=14){g.fillStyle='rgba(60,45,30,.45)';g.beginPath();g.roundRect?g.roundRect(x,y,12,9,4):g.rect(x,y,12,9);g.fill();g.fillStyle='rgba(255,240,215,.22)';g.beginPath();g.roundRect?g.roundRect(x+1.5,y+1,9,4,2):g.rect(x+1.5,y+1,9,4);g.fill()}
+    g.fillStyle='rgba(255,230,190,.15)';for(let k=0;k<300;k++)g.fillRect(Math.random()*w,Math.random()*h,2,1)});
+  TX.tail=tex(128,32,(g,w,h)=>{for(let x=0;x<w;x+=16){g.fillStyle=(x/16)%2?'#8a7660':'#b59f84';g.fillRect(x,0,16,h)}g.fillStyle='rgba(0,0,0,.25)';for(let x=15;x<w;x+=16)g.fillRect(x,0,1.5,h)});
   TX.vest=tex(64,64,(g,w,h)=>{g.fillStyle='#ff8a1c';g.fillRect(0,0,w,h);g.fillStyle='#e8eef8';g.fillRect(0,26,w,6);g.fillRect(0,40,w,6)});
   // ônibus da Santa Rosa cheio de crianças: preocupadas no atoleiro, comemorando quando desatola
   function busTex(feliz){return tex(1024,320,(g,w,h)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,w,h);g.fillStyle='#1f8a4c';g.fillRect(0,200,w,46);g.fillStyle='#ffcc1a';g.fillRect(0,246,w,16);
@@ -1217,7 +1223,7 @@ function make3D(){
     // com os braços soltos usa o tronco com os ombros fechados (sem a manga do braço erguido e sem o corte do ombro de trás)
     {const solto=useF||useB||walking;R.mats[2].map=e.dir>0?(solto?SPRT.torsoPA:SPRT.torsoP):(solto?SPRT.torsoA:SPRT.torso)}
     if(R.ABx==null){R.ABx=R.AB.g.position.x;R.ABy=R.AB.g.position.y;R.AFx=R.AF.g.position.x}R.AB.g.position.x=R.ABx;R.AB.g.position.y=R.ABy;R.AB.g.position.z=useB?2.4:-2.5;
-    if(walking){const WA=window.__WA||{fx:40,f0:.12,f1:.4,b0:-.18,b1:.45,bx:-20};
+    if(walking){const WA=window.__WA||{fx:-15,f0:.03,f1:.28,b0:-.02,b1:.32,bx:8};
       // os dois braços balançam do lado do corpo: o da frente nunca cruza a camiseta e o de trás nunca some atrás do tronco
       R.AF.g.position.x=R.AFx+WA.fx;R.AF.g.rotation.z=WA.f0+Math.max(0,sw)*WA.f1;R.AF.k.rotation.z=.1+Math.max(0,sw)*.3;
       R.AB.g.position.x=R.ABx+WA.bx;R.AB.g.rotation.z=WA.b0-Math.max(0,sw)*WA.b1;R.AB.k.rotation.z=.12+Math.max(0,sw)*.25}
@@ -1315,20 +1321,41 @@ function make3D(){
   }
   /* tatu */
   function makeTatu(){
+    // tatu-galinha do cerrado: casca com escudo da frente, cintas no meio e escudo de trás, cabeça com escudo, focinho comprido, orelhas altas, rabo com anéis e unhas
     const root=new T3.Group(),face=new T3.Group(),b=new T3.Group();root.add(face);face.add(b);
     const shellM=mat('#ffffff',{map:TX.shell});
-    part(b,geo('shell',()=>new T3.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2)),shellM,{p:[0,9,0],s:[25,17,16]});
-    part(b,cyl(16,16,4,20),'#8f775c',{p:[0,9,0],s:[1.56,1,1],ol:false});
-    const head=new T3.Group();head.position.set(22,14,0);b.add(head);
-    // focinho redondo de tatu (sem bico): cabeça alongada, focinho que afina com ponta arredondada, nariz rosado e orelhas redondas
-    part(head,sph(7.5,16),'#bfa585',{p:[0,0,0],s:[1.25,1,1]});
-    part(head,cyl(3.4,5.6,13,14),'#c4ad94',{p:[10,-2.5,0],r:[0,0,-Math.PI/2+.22]});
-    part(head,sph(3.5,12),'#c4ad94',{p:[16.2,-4.1,0],s:[1,.9,1]});
-    part(head,sph(2.2,10),'#d98f8f',{p:[19.2,-4.6,0],s:[.7,1,1.2],ol:false});
-    for(const z of[-4.2,4.2]){part(head,sph(3.6,12),'#a8927a',{p:[-3,8,z],s:[.45,1.25,.95],r:[z*.05,0,.25]});part(head,sph(1.9,10),'#111',{p:[5.6,2.6,z*.95],ol:false});part(head,sph(.6,6),'#ffffff',{p:[6.8,3.3,z*.95],ol:false})}
-    const tail=part(b,geo('ttl',()=>new T3.ConeGeometry(3.4,22,10)),'#a28a6f',{p:[-31,8,0],r:[0,0,Math.PI/2+.3]});
-    const legs=[[-13,-8],[13,-8],[-13,8],[13,8]].map(([x,z])=>{const g=new T3.Group();g.position.set(x,10,z);b.add(g);part(g,cyl(3.6,3,12,10),'#7a6450',{p:[0,-6,0]});part(g,sph(3.6,8),'#5d4a38',{p:[1.5,-11,0],s:[1.3,.7,1],ol:false});return g});
-    const ball=new T3.Group();root.add(ball);part(ball,sph(15,20),shellM,{});ball.position.y=15;
+    part(b,geo('shell2',()=>new T3.SphereGeometry(1,32,16,0,Math.PI*2,0,Math.PI/2)),shellM,{p:[0,8,0],s:[27,16,15]});
+    // saia da casca e barriga de pele
+    part(b,cyl(16,15,4,24),'#7a6552',{p:[0,8,0],s:[1.7,1,.95],ol:false});
+    part(b,sph(1,16),'#c9a08a',{p:[0,7,0],s:[22,5,12],ol:false});
+    // cintas móveis (anéis em relevo de um lado a outro)
+    const bandG=geo('band',()=>new T3.TorusGeometry(1,.055,6,28,Math.PI));
+    for(let k=0;k<8;k++){const x=-9+k*2.6,f=Math.sqrt(1-(x/27)**2),g=new T3.Group();g.position.set(x,8,0);g.rotation.y=Math.PI/2;g.scale.set(15.3*f,16.3*f,1);b.add(g);part(g,bandG,'#5e4c3b',{ol:false})}
+    // borda clara dos escudos
+    for(const x of[-10.5,11.5]){const f=Math.sqrt(1-(x/27)**2),g=new T3.Group();g.position.set(x,8,0);g.rotation.y=Math.PI/2;g.scale.set(15.4*f,16.4*f,1);b.add(g);part(g,bandG,'#d8c3a2',{ol:false})}
+    const head=new T3.Group();head.position.set(24,13,0);b.add(head);
+    part(head,sph(6.5,18),'#b89a80',{p:[0,0,0],s:[1.35,1,.95]});
+    // escudo da cabeça
+    part(head,sph(6.5,18),shellM,{p:[1,2.2,0],s:[1.25,.55,.85],ol:false});
+    // focinho comprido e fino, ponta arredondada
+    part(head,cyl(1.7,4.4,15,14),'#b89a80',{p:[11,-2.6,0],r:[0,0,-Math.PI/2+.2]});
+    part(head,sph(1.9,12),'#a88672',{p:[18.6,-4.2,0]});
+    part(head,sph(1.1,8),'#4a3228',{p:[20.2,-4.4,0],ol:false});
+    // orelhas altas, juntinhas, com o miolo rosado
+    for(const z of[-2.6,2.6]){const e=new T3.Group();e.position.set(-3,5,z);e.rotation.set(z*.1,0,.3);head.add(e);
+      part(e,sph(1,12),'#a88a72',{p:[0,4.5,0],s:[2.2,5,1.1]});part(e,sph(1,10),'#d9a59a',{p:[.6,4.6,z>0?.5:-.5],s:[1.4,3.8,.5],ol:false})}
+    // olhinhos pretos com brilho
+    for(const z of[-3.4,3.4]){part(head,sph(1.4,10),'#111',{p:[4.6,1.6,z],ol:false});part(head,sph(.45,6),'#ffffff',{p:[5.6,2.2,z*1.05],ol:false})}
+    // rabo com anéis, afinando
+    const tail=new T3.Group();tail.position.set(-26,8,0);b.add(tail);
+    part(tail,geo('ttl2',()=>new T3.ConeGeometry(3.6,26,14)),mat('#ffffff',{map:TX.tail}),{p:[-11,-2,0],r:[0,0,Math.PI/2+.25]});
+    // patas curtas com unhas
+    const legs=[[-14,-8],[14,-8],[-14,8],[14,8]].map(([x,z],i)=>{const g=new T3.Group();g.position.set(x,9,z);b.add(g);
+      part(g,cyl(3.6,3.1,11,12),'#8f7560',{p:[0,-5.5,0]});part(g,sph(3.4,10),'#6f5a48',{p:[1.4,-10.5,0],s:[1.35,.6,1.05],ol:false});
+      for(const dz of[-1.6,0,1.6])part(g,geo('claw',()=>new T3.ConeGeometry(.75,x>0?3.6:2.6,6)),'#2a211a',{p:[5.2,-11,dz],r:[0,0,-Math.PI/2+.4],ol:false});return g});
+    const ball=new T3.Group();root.add(ball);part(ball,sph(15,24),shellM,{});
+    for(let k=0;k<5;k++){const t=part(ball,geo('ballband',()=>new T3.TorusGeometry(15.1,.7,6,32)),'#5e4c3b',{ol:false});t.rotation.y=Math.PI/2;t.position.x=-8+k*4;t.scale.setScalar(Math.sqrt(1-((-8+k*4)/15.2)**2))}
+    ball.position.y=15;
     return{root,face,b,legs,tail,head,ball};
   }
   let TT=null;
