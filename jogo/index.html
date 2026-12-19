@@ -1216,8 +1216,12 @@ function make3D(){
     R.arm.rotation.z=0;R.armB.rotation.z=0;R.armB.position.z=1.5;
     // com os braços soltos usa o tronco com os ombros fechados (sem a manga do braço erguido e sem o corte do ombro de trás)
     {const solto=useF||useB||walking;R.mats[2].map=e.dir>0?(solto?SPRT.torsoPA:SPRT.torsoP):(solto?SPRT.torsoA:SPRT.torso)}
-    if(R.ABx==null){R.ABx=R.AB.g.position.x;R.ABy=R.AB.g.position.y}R.AB.g.position.x=R.ABx;R.AB.g.position.y=R.ABy;R.AB.g.position.z=useB?2.4:-2.5;
-    if(walking){R.AF.g.rotation.z=sw>0?sw*.45:sw*.1;R.AF.k.rotation.z=.12+Math.max(0,sw)*.3;R.AB.g.rotation.z=-sw*.5;R.AB.k.rotation.z=.15+Math.max(0,-sw)*.3}
+    if(R.ABx==null){R.ABx=R.AB.g.position.x;R.ABy=R.AB.g.position.y;R.AFx=R.AF.g.position.x}R.AB.g.position.x=R.ABx;R.AB.g.position.y=R.ABy;R.AB.g.position.z=useB?2.4:-2.5;
+    if(walking){const WA=window.__WA||{fx:40,f0:.12,f1:.4,b0:-.18,b1:.45,bx:-20};
+      // os dois braços balançam do lado do corpo: o da frente nunca cruza a camiseta e o de trás nunca some atrás do tronco
+      R.AF.g.position.x=R.AFx+WA.fx;R.AF.g.rotation.z=WA.f0+Math.max(0,sw)*WA.f1;R.AF.k.rotation.z=.1+Math.max(0,sw)*.3;
+      R.AB.g.position.x=R.ABx+WA.bx;R.AB.g.rotation.z=WA.b0-Math.max(0,sw)*WA.b1;R.AB.k.rotation.z=.12+Math.max(0,sw)*.25}
+    else if(R.AFx!=null)R.AF.g.position.x=R.AFx;
     if(useF){if(ret){const t=ret/8;R.AF.g.rotation.z=2.75+(R.lastF-2.75)*t;R.AF.k.rotation.z=-.15+(R.lastFk+.15)*t}else{R.AF.g.rotation.z=gun?1.45:P.ra;R.AF.k.rotation.z=gun?0:P.re;R.lastF=R.AF.g.rotation.z;R.lastFk=R.AF.k.rotation.z}}
     // soco do braço da cintura: sai por trás do corpo, reto e comprido (direto de boxe); o outro braço fica em guarda perto do queixo
     const prB=punching?Math.sin(Math.PI*Math.min(1,1-e.atk/(e.atkDur||16))):0;
@@ -1316,10 +1320,12 @@ function make3D(){
     part(b,geo('shell',()=>new T3.SphereGeometry(1,24,12,0,Math.PI*2,0,Math.PI/2)),shellM,{p:[0,9,0],s:[25,17,16]});
     part(b,cyl(16,16,4,20),'#8f775c',{p:[0,9,0],s:[1.56,1,1],ol:false});
     const head=new T3.Group();head.position.set(22,14,0);b.add(head);
-    part(head,geo('tsn',()=>new T3.ConeGeometry(7,22,14)),'#c4ad94',{p:[9,-3,0],r:[0,0,-Math.PI/2+.25]});
-    part(head,sph(7.5,14),'#bfa585',{p:[0,0,0]});
-    for(const z of[-4,4]){part(head,geo('tear',()=>new T3.ConeGeometry(2.6,8,8)),'#a8927a',{p:[-1,8,z],r:[z*.04,0,.2]});part(head,sph(1.4,8),'#111',{p:[4.5,2.5,z*.9],ol:false})}
-    part(head,sph(1.8,8),'#5a3a2a',{p:[19.5,-6,0],ol:false});
+    // focinho redondo de tatu (sem bico): cabeça alongada, focinho que afina com ponta arredondada, nariz rosado e orelhas redondas
+    part(head,sph(7.5,16),'#bfa585',{p:[0,0,0],s:[1.25,1,1]});
+    part(head,cyl(3.4,5.6,13,14),'#c4ad94',{p:[10,-2.5,0],r:[0,0,-Math.PI/2+.22]});
+    part(head,sph(3.5,12),'#c4ad94',{p:[16.2,-4.1,0],s:[1,.9,1]});
+    part(head,sph(2.2,10),'#d98f8f',{p:[19.2,-4.6,0],s:[.7,1,1.2],ol:false});
+    for(const z of[-4.2,4.2]){part(head,sph(3.6,12),'#a8927a',{p:[-3,8,z],s:[.45,1.25,.95],r:[z*.05,0,.25]});part(head,sph(1.9,10),'#111',{p:[5.6,2.6,z*.95],ol:false});part(head,sph(.6,6),'#ffffff',{p:[6.8,3.3,z*.95],ol:false})}
     const tail=part(b,geo('ttl',()=>new T3.ConeGeometry(3.4,22,10)),'#a28a6f',{p:[-31,8,0],r:[0,0,Math.PI/2+.3]});
     const legs=[[-13,-8],[13,-8],[-13,8],[13,8]].map(([x,z])=>{const g=new T3.Group();g.position.set(x,10,z);b.add(g);part(g,cyl(3.6,3,12,10),'#7a6450',{p:[0,-6,0]});part(g,sph(3.6,8),'#5d4a38',{p:[1.5,-11,0],s:[1.3,.7,1],ol:false});return g});
     const ball=new T3.Group();root.add(ball);part(ball,sph(15,20),shellM,{});ball.position.y=15;
@@ -1692,7 +1698,7 @@ function start(d){
   p=newPlayer();menu();
   requestAnimationFrame(t=>{last=t;requestAnimationFrame(loop)});
 }
-window.__g={startLevel,get p(){return p},get V(){return V},get mode(){return mode},get en(){return en},get bus(){return busEv},get shots(){return shots},get score(){return score},get wave(){return wave},get L(){return L},VS,vineAt,step:()=>update(),act:o=>Object.assign(act,o),keys};
+window.__g={startLevel,get tatu(){return tatu},get p(){return p},get V(){return V},get mode(){return mode},get en(){return en},get bus(){return busEv},get shots(){return shots},get score(){return score},get wave(){return wave},get L(){return L},VS,vineAt,step:()=>update(),act:o=>Object.assign(act,o),keys};
 // fora do Claude (no site): guarda o progresso no próprio aparelho
 const LS='marcaoDoPovoJogo';
 function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}}
