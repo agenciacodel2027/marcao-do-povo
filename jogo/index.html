@@ -15,6 +15,15 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Marcão do Povo">
 <style>
+.baixar{display:block;margin:12px auto 0;font-size:18px;background:#ffcc1a!important;color:#111!important}
+#ajuda{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:rgba(0,0,0,.7);padding:16px}
+#ajuda[hidden]{display:none}
+#ajuda .aj{background:#fff;color:#111;max-width:420px;width:100%;border:3px solid #111;border-radius:14px;padding:18px 18px 14px;box-shadow:5px 5px 0 #111;font:600 17px/1.45 Nunito,sans-serif;max-height:90vh;overflow:auto}
+#ajuda h2{margin:0 0 8px;font:400 30px Bangers,Impact,sans-serif;letter-spacing:1px}
+#ajuda ol{margin:6px 0 0;padding-left:22px}#ajuda li{margin:6px 0}
+#ajuda .ajOff{font-size:14px;color:#444;margin:12px 0 10px}
+#ajuda button{font-size:17px;padding:8px 16px;margin:6px 6px 0 0}
+#ajuda .grande{background:#ffcc1a}
 :root{color-scheme:light dark;--bg:light-dark(#2f3e57,#141c2b);--ink:#111;--y:#ffcc1a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -132,7 +141,7 @@ html.travado .top{margin:0 0 4px;justify-content:flex-end}
 <main>
 <a class="voltar" href="https://www.omarcaodopovo.com.br/">&#8592; Voltar para o site</a>
 <h1>Marcão do Povo</h1>
-<div class="top"><p class="sub">O Marcão do Povo e o tatu contra o barro, os jacarés e os corruptos. Asfalto já!</p><div><button id="pause" aria-pressed="false">Pausar (P)</button> <button id="mute" aria-pressed="false">Som: ligado</button> <button id="cheia">Tela cheia</button> <button id="instalar" hidden>Instalar o jogo</button></div></div>
+<div class="top"><p class="sub">O Marcão do Povo e o tatu contra o barro, os jacarés e os corruptos. Asfalto já!</p><div><button id="pause" aria-pressed="false">Pausar (P)</button> <button id="mute" aria-pressed="false">Som: ligado</button> <button id="cheia">Tela cheia</button> <button id="instalar" hidden>📲 Baixar</button></div></div>
 <p class="ia">Personagem desenhado com ajuda de inteligência artificial.</p>
 <div class="box" id="box">
   <canvas id="g3" width="960" height="540" aria-hidden="true"></canvas>
@@ -143,6 +152,7 @@ html.travado .top{margin:0 0 4px;justify-content:flex-end}
       <p id="ovP"></p>
       <div id="ovName"><label for="heroName">Nome do herói</label><input id="heroName" maxlength="16" value="Marcão do Povo" autocomplete="off"><div class="nivel" id="nivel" role="radiogroup" aria-label="Dificuldade"><span>Dificuldade:</span><button type="button" data-n="0">Fácil</button><button type="button" data-n="1">Médio</button><button type="button" data-n="2">Difícil</button></div></div>
       <div id="ovB"></div>
+      <button id="bBaixar" class="baixar" hidden>📲 Baixar o jogo no celular</button>
     </div>
   </div>
 </div>
@@ -168,6 +178,7 @@ html.travado .top{margin:0 0 4px;justify-content:flex-end}
 </div>
 
 <div class="phases" id="phases"></div>
+<div id="ajuda" hidden role="dialog" aria-modal="true" aria-labelledby="ajT"><div class="aj"><h2 id="ajT">Baixar o jogo</h2><div id="ajTxt"></div><p class="ajOff">Depois de baixado, o jogo fica na tela do celular e abre até sem internet.</p><button id="ajFechar">Fechar</button></div></div>
 </main>
 
 <script src="lib/three.min.js"></script>
@@ -2376,12 +2387,28 @@ if(!window.claude?.hot)setInterval(()=>{try{localStorage.setItem(LS,JSON.stringi
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??lsGet());
 /* sem internet: guarda o jogo no aparelho e oferece instalar */
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='127.0.0.1')addEventListener('load',()=>{navigator.serviceWorker?.register('sw.js').catch(()=>{})});
-(()=>{const B=$('instalar');let ev=null;const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)&&!navigator.standalone;
-  const ja=matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
-  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!ja)B.hidden=false});
-  addEventListener('appinstalled',()=>{B.hidden=true;ev=null});
-  if(ios&&!ja)B.hidden=false;
-  B.addEventListener('click',()=>{if(ev){ev.prompt();ev.userChoice.finally(()=>{ev=null;B.hidden=true})}else if(ios)alert('No iPhone: toque em Compartilhar (o quadradinho com a seta) e depois em "Adicionar à Tela de Início". O jogo passa a abrir sem internet.')});
+(()=>{const B=$('instalar'),B2=$('bBaixar'),A=$('ajuda'),AT=$('ajTxt');let ev=null;
+  const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1),and=/android/i.test(ua);
+  const app=/Instagram|FBAN|FBAV|FB_IAB|FBIOS|Line\/|TikTok|musical_ly|Twitter|Snapchat|WhatsApp/i.test(ua); // navegador de dentro de outro aplicativo
+  const ja=()=>matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches||navigator.standalone;
+  const mostra=v=>{B.hidden=B2.hidden=!v};
+  mostra(!ja()&&(ios||and||TOQUE));
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;if(!ja())mostra(true)});
+  addEventListener('appinstalled',()=>{mostra(false);ev=null;A.hidden=true});
+  const abre=h=>{AT.innerHTML=h;A.hidden=false;setTimeout(()=>$('ajFechar').focus(),50)};
+  $('ajFechar').addEventListener('click',()=>{A.hidden=true});
+  A.addEventListener('click',e=>{if(e.target===A)A.hidden=true});
+  const url='https://www.omarcaodopovo.com.br/jogo/';
+  const baixar=()=>{
+    if(ev){ev.prompt();ev.userChoice.then(r=>{if(r.outcome==='accepted')mostra(false)}).finally(()=>{ev=null});return}
+    if(app&&and)return abre('<p>Você abriu pelo Instagram, Facebook ou WhatsApp. Daqui não dá para baixar. Abra no Chrome:</p><button class="grande" id="ajChrome">Abrir no Chrome</button><p style="font-size:15px">Se não abrir: toque nos <b>3 pontinhos ⋮</b> lá em cima e escolha <b>"Abrir no navegador"</b> (ou "Abrir no Chrome"). Lá, toque em <b>📲 Baixar</b> de novo.</p>'),void($('ajChrome').onclick=()=>{location.href='intent://www.omarcaodopovo.com.br/jogo/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(url)+';end'});
+    if(app&&ios)return abre('<p>Você abriu pelo Instagram, Facebook ou WhatsApp. Daqui não dá para baixar.</p><ol><li>Toque nos <b>3 pontinhos ⋯</b> (ou no ícone da bússola) e escolha <b>"Abrir no navegador"</b> / <b>"Abrir no Safari"</b>.</li><li>No Safari, toque em <b>Compartilhar</b> (o quadradinho com a seta para cima ⬆️).</li><li>Escolha <b>"Adicionar à Tela de Início"</b> e depois <b>Adicionar</b>.</li></ol><button class="grande" id="ajCopia">Copiar o link do jogo</button>'),void($('ajCopia').onclick=e=>{navigator.clipboard?.writeText(url).then(()=>{e.target.textContent='Link copiado! Cole no Safari'}).catch(()=>{e.target.textContent=url})});
+    if(ios)return abre('<p>No iPhone é assim:</p><ol><li>Toque em <b>Compartilhar</b>: o quadradinho com a seta para cima ⬆️ (no Safari fica embaixo; no Chrome, lá em cima).</li><li>Role e escolha <b>"Adicionar à Tela de Início"</b>.</li><li>Toque em <b>Adicionar</b>. Pronto: o ícone do Marcão aparece na tela.</li></ol><p style="font-size:14px">Se não aparecer a opção, abra este link no Safari: omarcaodopovo.com.br/jogo</p>');
+    if(and)return abre('<p>No Android é assim:</p><ol><li>Toque nos <b>3 pontinhos ⋮</b> do navegador (lá em cima ou embaixo).</li><li>Escolha <b>"Instalar app"</b> ou <b>"Adicionar à tela inicial"</b>.</li><li>Confirme em <b>Instalar</b>. Pronto: o ícone do Marcão aparece na tela.</li></ol><p style="font-size:14px">Se não aparecer a opção, abra o jogo no Chrome: omarcaodopovo.com.br/jogo</p>');
+    abre('<p>No computador: clique no ícone de instalar ⊕ na barra de endereço do Chrome ou do Edge.</p><p>No celular: abra <b>omarcaodopovo.com.br/jogo</b> e toque em <b>📲 Baixar o jogo no celular</b>.</p>');
+  };
+  B.addEventListener('click',baixar);B2.addEventListener('click',e=>{e.preventDefault();initAudio();baixar()});
+  window.__baixar={baixar,get ev(){return ev}};
 })();
 }
 </script>
