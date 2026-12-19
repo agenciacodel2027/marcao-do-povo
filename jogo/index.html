@@ -819,7 +819,7 @@ function updateBus(){
     if(tatu.charge<100&&p.ride<=0)tatu.charge=100;
     if(behind&&p.ride>0){p.x=Math.min(p.x,b.x-190);if(keys.right){b.push+=.55;p.ride=Math.max(p.ride,60);if(frame%6===0){spark(b.x-150,b.y-40,'#d9b27a');shake=3;snd('hit')}}}
     if(frame%8===0)fx.push({x:b.x-120+Math.random()*240,y:b.y-6,vx:(Math.random()-.5)*2,vy:-1.5,life:30,col:'rgba(201,154,91,.8)'});
-    if(b.push>=100){b.state='go';b.v=0;score+=1000;snd('win');pop(b.x,b.y-200,'VALEU, MARCÃO!','#fff',44);pop(b.x,b.y-160,'+1000','#ffcc1a',30)}
+    if(b.push>=100){b.state='go';b.v=0;score+=1000;snd('win');pop(b.x,b.y-200,'VALEU, MARCÃO!','#fff',44);pop(b.x,b.y-240,'ÊÊÊÊ! AS CRIANÇAS VÃO PRA ESCOLA!','#ffcc1a',30);pop(b.x,b.y-160,'+1000','#ffcc1a',30)}
   }else{
     b.v=Math.min(9,b.v+.15);b.x+=b.v;
     if(b.x>W+260)busEv=null;
@@ -1007,9 +1007,21 @@ function make3D(){
   TX.jeans=tex(64,64,(g,w,h)=>{g.fillStyle='#2c5aa0';g.fillRect(0,0,w,h);for(let k=0;k<400;k++){g.fillStyle=Math.random()<.5?'rgba(255,255,255,.08)':'rgba(0,0,0,.1)';g.fillRect(Math.random()*w,Math.random()*h,2,1)}g.strokeStyle='#d9b23a';g.lineWidth=2;g.beginPath();g.moveTo(w*.7,0);g.lineTo(w*.7,h);g.stroke()});
   TX.shell=tex(256,128,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#d9c4a6');gr.addColorStop(1,'#8f775c');g.fillStyle=gr;g.fillRect(0,0,w,h);g.strokeStyle='#5d4a38';g.lineWidth=5;for(let x=10;x<w;x+=26){g.beginPath();g.moveTo(x,0);g.lineTo(x,h);g.stroke()}g.fillStyle='rgba(255,255,255,.18)';for(let x=0;x<w;x+=13)for(let y=6;y<h;y+=14)g.fillRect(x+3,y,7,5)});
   TX.vest=tex(64,64,(g,w,h)=>{g.fillStyle='#ff8a1c';g.fillRect(0,0,w,h);g.fillStyle='#e8eef8';g.fillRect(0,26,w,6);g.fillRect(0,40,w,6)});
-  TX.bus=tex(1024,320,(g,w,h)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,w,h);g.fillStyle='#1f8a4c';g.fillRect(0,200,w,46);g.fillStyle='#ffcc1a';g.fillRect(0,246,w,16);
-    for(let k=0;k<6;k++){const x=40+k*150;g.fillStyle='#7fc8f0';g.fillRect(x,40,120,110);g.fillStyle='rgba(255,255,255,.45)';g.fillRect(x+8,46,30,96);const sk=['#d39a62','#8d5524','#f0c8a0'][k%3];g.fillStyle=sk;g.beginPath();g.arc(x+70,112,24,0,7);g.fill();g.fillStyle='#222';g.beginPath();g.arc(x+70,98,24,Math.PI,0);g.fill()}
-    g.fillStyle='#111';g.font='64px '+FONT;g.textAlign='center';g.fillText('SANTA ROSA',w/2,238);g.strokeStyle='#111';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8)});
+  // ônibus da Santa Rosa cheio de crianças: preocupadas no atoleiro, comemorando quando desatola
+  function busTex(feliz){return tex(1024,320,(g,w,h)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,w,h);g.fillStyle='#1f8a4c';g.fillRect(0,200,w,46);g.fillStyle='#ffcc1a';g.fillRect(0,246,w,16);
+    const SK=['#d39a62','#8d5524','#f0c8a0','#b87a4b'],HR=['#222','#5a3a1a','#111','#7a4a1e','#e0b050'];
+    for(let k=0;k<6;k++){const x=40+k*150;g.fillStyle='#7fc8f0';g.fillRect(x,40,120,110);g.fillStyle='rgba(255,255,255,.35)';g.fillRect(x+6,46,18,96);
+      for(let c=0;c<2;c++){const cx=x+34+c*54,cy=118-((k+c)%2)*6,r=19,sk=SK[(k*2+c)%4],hr=HR[(k*3+c)%5];
+        if(feliz){g.strokeStyle=sk;g.lineWidth=9;g.lineCap='round';g.beginPath();g.moveTo(cx+(c?14:-14),cy+8);g.lineTo(cx+(c?24:-24),cy-30);g.stroke();g.fillStyle=sk;g.beginPath();g.arc(cx+(c?25:-25),cy-34,7,0,7);g.fill()}
+        g.fillStyle='#e63946';if((k+c)%3===0)g.fillStyle='#2c5aa0';if((k+c)%3===1)g.fillStyle='#ffcc1a';g.fillRect(cx-17,cy+16,34,20);
+        g.fillStyle=sk;g.beginPath();g.arc(cx,cy,r,0,7);g.fill();
+        g.fillStyle=hr;g.beginPath();g.arc(cx,cy-5,r+1,Math.PI*1.05,Math.PI*1.95);g.fill();if((k+c)%2)g.fillRect(cx-r,cy-8,6,18),g.fillRect(cx+r-6,cy-8,6,18);
+        g.fillStyle='#111';g.beginPath();g.arc(cx-7,cy+1,2.6,0,7);g.arc(cx+7,cy+1,2.6,0,7);g.fill();
+        g.strokeStyle='#111';g.lineWidth=2.4;g.lineCap='round';g.beginPath();
+        if(feliz){g.arc(cx,cy+7,7,.15*Math.PI,.85*Math.PI)}else{g.moveTo(cx-11,cy-9);g.lineTo(cx-4,cy-6);g.moveTo(cx+11,cy-9);g.lineTo(cx+4,cy-6);g.moveTo(cx-5,cy+12);g.quadraticCurveTo(cx,cy+7,cx+5,cy+12)}
+        g.stroke()}}
+    g.fillStyle='#111';g.font='64px '+FONT;g.textAlign='center';g.fillText('SANTA ROSA',w/2,238);g.strokeStyle='#111';g.lineWidth=8;g.strokeRect(4,4,w-8,h-8)})}
+  TX.bus=busTex(false);TX.busFeliz=busTex(true);
   TX.heli=tex(256,64,(g,w,h)=>{g.fillStyle='#c1121f';g.fillRect(0,0,w,h);g.fillStyle='#ffcc1a';g.font='40px '+FONT;g.textAlign='center';g.fillText('$ BURACO $',w/2,46)});
 
   /* ---- personagens ---- */
@@ -1300,7 +1312,7 @@ function make3D(){
   let BUS=null,HELI=null;
   function makeBus(){const g=new T3.Group(),body=new T3.Group();g.add(body);
     part(body,box(300,104,92),'#f4f4f4',{p:[0,72,0]});
-    const side=new T3.Mesh(geo('busside',()=>new T3.PlaneGeometry(300,104)),new T3.MeshToonMaterial({map:TX.bus,gradientMap:GM}));side.position.set(0,72,46.3);body.add(side);
+    const side=new T3.Mesh(geo('busside',()=>new T3.PlaneGeometry(300,104)),new T3.MeshToonMaterial({map:TX.bus,gradientMap:GM}));side.position.set(0,72,46.3);body.add(side);g.userData.side=side;
     part(body,box(6,60,80),'#7fc8f0',{p:[150,90,0],ol:false});part(body,box(300,6,92),'#1f8a4c',{p:[0,126,0],ol:false});
     const wheels=[];for(const x of[-95,95])for(const z of[-44,44]){const w=part(g,cyl(21,21,14,20),'#151515',{p:[x,21,z],r:[Math.PI/2,0,0]});part(w,cyl(8,8,15,12),'#9a9a9a',{ol:false});wheels.push(w)}
     const mud=part(g,geo('mud',()=>new T3.SphereGeometry(1,24,10,0,Math.PI*2,0,Math.PI/2)),'#8a6232',{s:[200,26,70],ol:false});
@@ -1530,7 +1542,7 @@ function make3D(){
     if(h){if(!HELI){HELI=makeHeli();sc.add(HELI.g)}HELI.g.visible=true;const [X,Y,Z]=W3(h.x,h.y,h.z+40);HELI.g.position.set(X,Y,Z);HELI.f.rotation.y=h.dir>0?-.25:Math.PI+.25;HELI.rot.rotation.y+=.9;HELI.tr.rotation.z+=.8;HELI.f.rotation.x=h.dead?h.dying*.2:0;HELI.f.rotation.z=h.dead?-.5:Math.sin(frame*.05)*.05;HELI.g.visible=!(h.hurt>0&&(frame>>1)%2)}
     else if(HELI)HELI.g.visible=false;
     // ônibus
-    if(busEv){if(!BUS){BUS=makeBus();sc.add(BUS.g)}BUS.g.visible=true;const b=busEv,[X,Y,Z]=W3(b.x,b.y,0);BUS.g.position.set(X,Y,Z);const go=b.state==='go';BUS.body.position.y=go?Math.abs(Math.sin(frame*.4))*2:-10;BUS.mud.visible=!go;for(const w of BUS.wheels){w.position.y=go?21:11;w.rotation.y-=go?b.v*.05:0}}
+    if(busEv){if(!BUS){BUS=makeBus();sc.add(BUS.g)}BUS.g.visible=true;const b=busEv,[X,Y,Z]=W3(b.x,b.y,0);BUS.g.position.set(X,Y,Z);const go=b.state==='go';if(BUS.g.userData.side)BUS.g.userData.side.material.map=go||b.push>85?TX.busFeliz:TX.bus;BUS.body.position.y=go?Math.abs(Math.sin(frame*.4))*2:-10;BUS.mud.visible=!go;for(const w of BUS.wheels){w.position.y=go?21:11;w.rotation.y-=go?b.v*.05:0}}
     else if(BUS)BUS.g.visible=false;
     // sacos, piche, buracos
     for(const s of shots){const m=pool('bag',mkBag),[X,Y,Z]=W3(s.x,s.y,s.z);m.position.set(X,Y,Z);m.rotation.y=frame*.1}
