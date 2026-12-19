@@ -396,7 +396,14 @@ function passo(k){
   }catch(e){}
 }
 window.__som={get voz(){return voz},get diaT(){return diaT},sting,pararVoz,get SB(){return SB},get FX(){return FX},get ac(){return ac}};
-function initAudio(){try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();loadStings();startMusic()}catch(e){}}
+/* iPhone: sem isto, a chavinha do silencioso deixa o jogo mudo. Pede o som como mídia (igual vídeo) */
+let SIL=null;const IOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+function somDeMidia(){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}
+  if(IOS){if(!SIL){SIL=new Audio('data:audio/wav;base64,UklGRkQDAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YSADAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==');SIL.loop=true;SIL.setAttribute('playsinline','');SIL.volume=.01}if(SIL.paused)SIL.play().catch(()=>{})}}
+function initAudio(){try{somDeMidia();if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();if(ac.state!=='running')ac.resume();loadStings();startMusic()}catch(e){}}
+// o iPhone pausa o som quando o jogo sai da tela ou chega ligação: volta no próximo toque
+for(const ev of['pointerdown','touchend','keydown'])addEventListener(ev,()=>{if(ac&&ac.state!=='running'){somDeMidia();ac.resume()}},{passive:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(SIL)SIL.pause()}else if(ac&&musicOn){somDeMidia();ac.resume()}});
 /* música de aventura original, estilo videogame antigo */
 const MEL=[69,0,72,74,76,0,74,72, 74,0,76,79,76,0,74,0, 72,0,74,76,77,0,76,74, 76,74,72,71,72,0,0,0,
            76,0,76,77,79,0,77,76, 74,0,72,74,76,0,0,0, 77,76,74,72,74,0,71,72, 69,0,71,72,69,0,0,0];
