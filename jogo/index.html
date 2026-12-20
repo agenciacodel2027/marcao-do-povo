@@ -213,6 +213,7 @@ const LEVELS=[
 ];
 {let a=0,b=40;for(const l of LEVELS)l.sd=l.edu||l.nova?b++:a++}
 LEVELS.splice(LEVELS.findIndex(l=>l.limpa===1),1);
+LEVELS.splice(LEVELS.findIndex(l=>l.edu==='letras')+1,0,{name:'Padaria Ouro: salve a Kênia',padaria:1,nova:1,sd:60,hudR:1,tip:'Os capangas do Barão invadiram a Padaria Ouro! Salve a Kênia.',city:1,bgImg:'cenarios/fase-padaria.jpg',sky:['#3f8fd0','#bfe6f7'],far:'#7aa26a',bld:'#4a5a6a',win:'#ffe28a',ground:['#5a5560','#3a3640'],sun:'#fff7d6',waves:[['t','n'],['t','c','n'],['c','t','t','n']]});
 const TYPES={
  t:{hp:38,sp:1.7,dmg:7,range:58,scale:1,cd:55,suit:'#f77f00',arm:'#2b2b2b',pants:'#262626',skin:'#e0ac69',hair:'#222',boots:'#111',vest:1,pts:100},
  n:{hp:30,sp:2.8,dmg:6,range:58,scale:.95,cd:45,suit:'#3a6b9a',arm:'#3a6b9a',pants:'#1c2b3a',skin:'#c68642',cap:'#1c2b3a',boots:'#111',pts:150},
@@ -794,11 +795,11 @@ const fid=q=>q.f.id==='kenia'&&q.st==='bolha'?'keniaa':q.f.id;
 let FI=null; // as duas nesta fase: st = bolha (esperando) ou junto (acompanhando)
 let FAR=[];  // laços e maçãs no ar
 const FIMG={};function fimg(n){if(!FIMG[n]){FIMG[n]=new Image();FIMG[n].src='filhas2/'+n+'.webp'}return FIMG[n]}
-function comecaFilhas(i){FAR=[];const q=i%2,pad=LEVELS.findIndex(l=>l.padaria),comK=pad>=0&&i>pad,v=LEVELS[i].type==='vine',last=v&&VS[VS.length-1].p;
-  FI=FILHAS.map((f,k)=>({f,k,st:k===2?(comK?'junto':'fora'):k===q?'bolha':i>0?'junto':'fora',x:k===q?(v?(last[last.length-1][0]+last[last.length-1][1])/2-20:LEVELS[i].expo?620:600+Math.random()*210):60-k*30,y:k===q?TOP+50+Math.random()*60:TOP+60+k*40,z:0,dir:k===q?-1:1,t:0,fe:0,cd:200+k*110,mamaCd:700,inv:0,mama:0,walk:0,pose:0,moving:false}));const b=FI[q];if(!v)for(const o of[BROC])if(o&&Math.abs(o.x-b.x)<130)o.x=b.x>500?b.x-160-Math.random()*60:b.x+170}
+function comecaFilhas(i){FAR=[];const pad=LEVELS.findIndex(l=>l.padaria),q=i===pad?2:i%2,comK=pad>=0&&i>pad,v=LEVELS[i].type==='vine',last=v&&VS[VS.length-1].p;
+  FI=FILHAS.map((f,k)=>({f,k,st:k===q?'bolha':k===2?(comK?'junto':'fora'):i>0?'junto':'fora',x:k===q?(v?(last[last.length-1][0]+last[last.length-1][1])/2-20:LEVELS[i].expo?620:600+Math.random()*210):60-k*30,y:k===q?TOP+50+Math.random()*60:TOP+60+k*40,z:0,dir:k===q?-1:1,t:0,fe:0,cd:200+k*110,mamaCd:700,inv:0,mama:0,walk:0,pose:0,moving:false}));const b=FI[q];if(!v)for(const o of[BROC])if(o&&Math.abs(o.x-b.x)<130)o.x=b.x>500?b.x-160-Math.random()*60:b.x+170}
 function salvaFilha(q,sozinha){if(q.st!=='bolha')return;q.st='junto';q.fe=95;q.cd=150;score+=300;snd('win');const y=LEVELS[L].type==='vine'?VINE_Y:q.y;
   for(let k=0;k<22;k++){const a=k/22*6.283;fx.push({x:q.x+Math.cos(a)*40,y:y-70+Math.sin(a)*40,vx:Math.cos(a)*3,vy:Math.sin(a)*3,life:24,col:['#bfefff','#ffd1ec','#fff6b0'][k%3],size:5,ng:true})}
-  pop(q.x,y-190,sozinha?'A '+q.f.n+' SE SOLTOU!':'SALVOU A '+q.f.n+'!','#ffcc1a',38)}
+  pop(q.x,y-190,sozinha?'A '+q.f.n+' SE SOLTOU!':'SALVOU A '+q.f.n+'!','#ffcc1a',38);if(q.k===2){pop(q.x,y-150,'Chapéu e bota: a Kênia entrou no time!','#fff',24);try{lxMsg&&LX&&lxMsg('A Kênia tirou o avental, pôs o chapéu e a bota e agora luta com vocês jogando a bota!',300)}catch(e){}}}
 function esperando(){return FI&&FI.find(q=>q.st==='bolha')}
 function updFilhas(){if(!FI||!p)return;const vn=LEVELS[L].type==='vine';
   for(const q of FI){q.t++;if(q.fe>0)q.fe--;
@@ -2928,7 +2929,7 @@ for(const ev of['gesturestart','gesturechange','gestureend'])document.addEventLi
 document.addEventListener('touchmove',e=>{if(e.touches.length>1||(document.documentElement.classList.contains('travado')&&!e.target.closest('.card')))e.preventDefault()},{passive:false});
 let lastTap=0;document.addEventListener('touchend',e=>{const t=Date.now();if(t-lastTap<350&&!e.target.closest('input'))e.preventDefault();lastTap=t},{passive:false});
 document.addEventListener('dblclick',e=>e.preventDefault());
-function salvarJa(){try{localStorage.setItem(LS,JSON.stringify({v:3,unlocked:save.unlocked,best:save.best,name:$('heroName').value}))}catch(e){}}
+function salvarJa(){try{localStorage.setItem(LS,JSON.stringify({v:4,unlocked:save.unlocked,best:save.best,name:$('heroName').value}))}catch(e){}}
 function escolherFase(){const b=[];for(let i=0;i<=Math.min(save.unlocked,LEVELS.length-1);i++)b.push({l:(i+1)+'. '+LEVELS[i].name,f:()=>{score=0;startLevel(i)}});b.push({l:'⬅ Voltar',f:menu});
   showOv('Escolha a fase','Seu progresso fica guardado neste aparelho. Toque na fase que você quer jogar.',b,false);$('ovB').classList.add('lista')}
 function zerarSim(){save.unlocked=0;save.best=0;dia=0;try{localStorage.setItem('marcao-diamantes',0)}catch(e){}salvarJa();score=0;hideOv();startLevel(0)}
@@ -2937,7 +2938,7 @@ function menu(){$('ovB').classList.remove('lista');
   mode='menu';L=0;en=[];shots=[];p=newPlayer();p.x=W/2;p.y=450;
   const btns=[{l:'Começar',f:()=>startLevel(0)}];
   if(save.unlocked>0){btns.push({l:'Continuar da fase '+(save.unlocked+1),f:()=>{score=0;startLevel(save.unlocked)}});btns.push({l:'Escolher fase',f:escolherFase});btns.push({l:'Começar do zero',f:zerarJogo})}
-  showOv('Marcão do Povo','O Barão do Buraco e os políticos corruptos sumiram com o dinheiro do asfalto! Com o tatu, seu amigo de luta, atravesse 19 fases: defenda a Praça Abel Ferreira, em Coromandel, pule de cipó em cipó por cima dos jacarés, desatole o ônibus da Santa Rosa, lute em cima da caminhonete, pilote o avião atrás do jatinho dos corruptos e derrube o helicóptero do chefão com o canhão de asfalto.'+(save.best?' Recorde: '+save.best+' pontos.':''),btns,true);
+  showOv('Marcão do Povo','O Barão do Buraco e os políticos corruptos sumiram com o dinheiro do asfalto! Com o tatu, seu amigo de luta, atravesse 20 fases: defenda a Praça Abel Ferreira, em Coromandel, pule de cipó em cipó por cima dos jacarés, desatole o ônibus da Santa Rosa, lute em cima da caminhonete, pilote o avião atrás do jatinho dos corruptos e derrube o helicóptero do chefão com o canhão de asfalto.'+(save.best?' Recorde: '+save.best+' pontos.':''),btns,true);
 }
 
 /* ---------- controles ---------- */
@@ -2979,9 +2980,9 @@ document.querySelectorAll('#pad button').forEach(b=>{
 });
 
 /* ---------- guardar progresso entre versões ---------- */
-window.claude?.hot?.snapshot?.(()=>({v:3,unlocked:save.unlocked,best:save.best,name:$('heroName').value}));
+window.claude?.hot?.snapshot?.(()=>({v:4,unlocked:save.unlocked,best:save.best,name:$('heroName').value}));
 function start(d){
-  d=Object.assign({},d);if(d.v===2&&d.unlocked>1)d.unlocked--;if(d.v!==2&&d.v!==3&&d.unlocked)d.unlocked=Math.max(0,LEVELS.findIndex(l=>!l.edu&&!l.nova&&l.sd===Math.min(14,d.unlocked|0)));
+  d=Object.assign({},d);if(d.v===2&&d.unlocked>1)d.unlocked--;if((d.v===2||d.v===3)&&d.unlocked>=LEVELS.findIndex(l=>l.padaria))d.unlocked++;if(d.v!==2&&d.v!==3&&d.v!==4&&d.unlocked)d.unlocked=Math.max(0,LEVELS.findIndex(l=>!l.edu&&!l.nova&&l.sd===Math.min(14,d.unlocked|0)));
   save.unlocked=Math.min(d.unlocked|0,LEVELS.length-1);save.best=d.best|0;
   if(typeof d.name==='string'&&d.name)$('heroName').value=d.name.slice(0,16);
   p=newPlayer();menu();setTimeout(()=>{if(R3&&R3.prep&&mode==='menu')R3.prep(save.unlocked)},700);
@@ -2991,7 +2992,7 @@ window.__g={startLevel,get FI(){return FI},get FAR(){return FAR},get traps(){ret
 // fora do Claude (no site): guarda o progresso no próprio aparelho
 const LS='marcaoDoPovoJogo';
 function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}}
-if(!window.claude?.hot)setInterval(()=>{try{localStorage.setItem(LS,JSON.stringify({v:3,unlocked:save.unlocked,best:save.best,name:$('heroName').value}))}catch(e){}},3000);
+if(!window.claude?.hot)setInterval(()=>{try{localStorage.setItem(LS,JSON.stringify({v:4,unlocked:save.unlocked,best:save.best,name:$('heroName').value}))}catch(e){}},3000);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??lsGet());
 window.MarcaoContador?.abriu();
 /* sem internet: guarda o jogo no aparelho e oferece instalar */
