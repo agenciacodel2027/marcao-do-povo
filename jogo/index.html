@@ -182,6 +182,7 @@ html.travado .top{margin:0 0 4px;justify-content:flex-end}
 </main>
 
 <script src="lib/three.min.js"></script>
+<script src="contador.js"></script>
 <script>
 {
 const cv=document.getElementById('game'),c=cv.getContext('2d');
@@ -795,6 +796,7 @@ function hurtPlayer(dmg,dir){
 
 /* ---------- fases ---------- */
 function startLevel(i){
+  window.MarcaoContador?.fase();
   if(paused)setPause(false);
   L=i;wave=-1;en=[];fx=[];txt=[];gems=[];LX=null;asfOk=0;if(VIOLA){VIOLA.pause();VIOLA.dk=0}FARM=null;PIG=null;shots=[];tars=[];traps=[];tatu.digT=null;tatu.dig=0;tatu.digCd=300;tatu.roll=0;tatu.cd=60;tatu.charge=Math.max(tatu.charge,40);tatu.scale=1;for(const h of LEVELS[i].holeList||[])h.f=false;p=newPlayer();waveDelay=0;busEv=null;J=null;PL=null;tatu.lift=0;crowd=[];tatu.x=100;tatu.y=454;BROC=LEVELS[i].type==='vine'||LEVELS[i].limpa?null:{x:420+Math.random()*440,y:TOP+30+Math.random()*(BOT-TOP-50),got:false};TIRES=LEVELS[i].dengue?[{x:250,y:478,full:1,sp:0,cd:200},{x:540,y:405,full:1,sp:0,cd:330},{x:820,y:470,full:1,sp:0,cd:460}]:[];
   if(i===0)score=0;
@@ -826,7 +828,7 @@ function levelClear(){
 function levelDone(){
   save.unlocked=Math.max(save.unlocked,Math.min(L+1,LEVELS.length-1));save.best=Math.max(save.best,score);
   snd('win');
-  if(L===LEVELS.length-1){mode='final';finT=0;fw=[];fwR=[];fwF=[];
+  if(L===LEVELS.length-1){window.MarcaoContador?.zerou();mode='final';finT=0;fw=[];fwR=[];fwF=[];
     finEnd=()=>showOv('ASFALTO JÁ!',heroName()+' derrubou o helicóptero do Barão do Buraco, devolveu o dinheiro do asfalto e todas as rodovias ficaram asfaltadas! Pontos: '+score+'. Diamantes guardados: '+dia+'. Eu ❤ Coromandel!',[{l:'Jogar de novo',f:()=>startLevel(0)}]);
   }else{mode='clear';
     showOv('Fase '+(L+1)+' concluída!',(LEVELS[L].dengue?'Sem água parada, sem mosquito da dengue! ':'')+(LEVELS[L].limpa?(LX&&LX.kind==='cavalo'?'Os cavalos estão seguros no curral e as ruas sem perigo! ':LX&&LX.kind==='corrego'?'O Córrego da Biloca ficou limpinho e os bichos voltaram para casa! ':LX&&LX.kind==='transito'?'Todo mundo aprendeu: faixa, sinal verde e vaga certa! ':LX&&LX.kind==='cinema'?'O Cine União foi salvo e a cidade ganhou de volta a sua história! ':(LX&&LX.goia?'O Parque do Goiá ficou limpinho e as capivaras agradecem! ':'A praça da Igreja ficou limpinha! ')+'Lixo no lugar certo vira reciclagem. '):'')+'Muito bem, '+heroName()+'! Próxima fase: '+LEVELS[L+1].name+'. Pontos: '+score+'. Diamantes guardados: '+dia+'.',[{l:'Próxima fase',f:()=>startLevel(L+1)}]);
@@ -2502,6 +2504,7 @@ const LS='marcaoDoPovoJogo';
 function lsGet(){try{return JSON.parse(localStorage.getItem(LS)||'{}')}catch(e){return{}}}
 if(!window.claude?.hot)setInterval(()=>{try{localStorage.setItem(LS,JSON.stringify({unlocked:save.unlocked,best:save.best,name:$('heroName').value}))}catch(e){}},3000);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??lsGet());
+window.MarcaoContador?.abriu();
 /* sem internet: guarda o jogo no aparelho e oferece instalar */
 if('serviceWorker'in navigator&&location.protocol==='https:'||location.hostname==='127.0.0.1')addEventListener('load',()=>{navigator.serviceWorker?.register('sw.js').catch(()=>{})});
 (()=>{const B=$('instalar'),B2=$('bBaixar'),A=$('ajuda'),AT=$('ajTxt');let ev=null;

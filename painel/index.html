@@ -74,6 +74,8 @@ select option{background:var(--marinho)}
 .midia .prev{width:84px;height:84px;border-radius:10px;object-fit:cover;background:rgba(0,0,0,.3);flex:none;border:1px solid var(--borda)}
 .midia .lado-campo{flex:1;min-width:0}
 .midia .botoes{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.contas{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}.conta{background:var(--vidro);border:1px solid var(--borda);border-radius:16px;padding:16px}.conta b{display:block;font-size:2rem;line-height:1.2}.conta span{color:var(--apagado);font-size:.88rem}
+.tab-dias{width:100%;border-collapse:collapse}.tab-dias th,.tab-dias td{text-align:right;padding:8px;border-bottom:1px solid var(--borda)}.tab-dias th:first-child,.tab-dias td:first-child{text-align:left}.tab-dias th{color:var(--apagado);font-size:.8rem}
 /* tabela */
 .tabela{width:100%;border-collapse:collapse;font-size:.9rem}
 .tabela th,.tabela td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--borda);vertical-align:top}
@@ -152,6 +154,7 @@ select option{background:var(--marinho)}
 <script src="../nuvem.js?v=151"></script>
 <script src="arte.js?v=151"></script>
 <script src="marketing.js?v=163"></script>
+<script src="../jogo/contador.js?v=1"></script>
 <script>
 (function () {
   "use strict";
@@ -219,6 +222,7 @@ select option{background:var(--marinho)}
   var ICONES = [["picole", "Picolé"], ["escudo", "Escudo"], ["estrela", "Estrela"], ["estrada", "Estrada"], ["chapeu", "Chapéu"], ["medalha", "Medalha"], ["enxada", "Enxada"], ["raiz", "Raiz (árvore)"], ["coracao", "Coração"], ["aliancas", "Alianças"]];
   var ABAS = [
     { id: "marketing", nome: "Marketing" },
+    { id: "contador", nome: "Acessos do jogo" },
     { sep: "Site" },
     { id: "banners", nome: "Topo do site", dica: "O topo do site: seu nome grande, uma foto sua e uma frase curta. O número forte é opcional. Só o PRIMEIRO da lista aparece; os outros ficam guardados para trocar quando quiser (é só arrastar para cima).",
       campos: [
@@ -563,9 +567,10 @@ select option{background:var(--marinho)}
     var area = $("#area"); area.textContent = "";
     desenharAbas();
     window.scrollTo(0, 0);
-    $("#btnSalvar").hidden = $("#estado").hidden = id === "marketing";
+    $("#btnSalvar").hidden = $("#estado").hidden = id === "marketing" || id === "contador";
     area.dataset.aba = id;
     if (id === "marketing") return abaMarketing(area);
+    if (id === "contador") return abaContador(area);
     if (id === "redesMarcao") return montarMinhasRedes(area);
     if (id === "pedidos") return abaPedidos(area);
     if (id === "arquivos") return abaArquivos(area);
@@ -587,6 +592,39 @@ select option{background:var(--marinho)}
     if (!nuvem || !nuvem.marketing) { area.appendChild(el("div", { classe: "bloco" }, ["O marketing funciona no painel da internet: ", el("a", { href: "https://www.omarcaodopovo.com.br/painel/", target: "_blank", rel: "noopener", texto: "abrir o painel" }), "."])); return; }
     marketing = marketing || window.MarcaoMarketing({ el: el, avisar: avisar, repo: nuvem.marketing, gh: nuvem.outro(nuvem.marketing), ghSite: nuvem.outro(nuvem.repo), base64: nuvem.base64, fotos: function () { return arquivos; } });
     marketing.abrir(area);
+  }
+
+  // ---------- acessos do jogo (../jogo/contador.js) ----------
+  function abaContador(area) {
+    var C = window.MarcaoContador;
+    area.appendChild(el("p", { classe: "dica", texto: "Quantas pessoas abriram o jogo no site e quantas jogaram. Pessoa é um aparelho, contado uma vez só. A contagem começou em 20/12/2026." }));
+    if (!C) { area.appendChild(el("div", { classe: "bloco", texto: "O contador não carregou. Recarregue a página." })); return; }
+    var falhou = false;
+    function numero(chave) { // "—" enquanto não chega ou se o serviço falhar, nunca um zero falso
+      var b = el("b", { texto: "—" });
+      b.pronto = C.ler(chave).then(function (n) { b.textContent = n.toLocaleString("pt-BR"); }).catch(function () { falhou = true; });
+      return b;
+    }
+    var hoje = C.dia(), todos = [];
+    function cartao(chave, texto) { var b = numero(chave); todos.push(b.pronto); return el("div", { classe: "conta" }, [b, el("span", { texto: texto })]); }
+    area.appendChild(el("div", { classe: "contas" }, [
+      cartao("abriu-pessoas", "pessoas abriram o jogo"), cartao("jogou-pessoas", "pessoas jogaram"),
+      cartao("abriu-total", "vezes que o jogo foi aberto"), cartao("jogou-total", "vezes que abriram e jogaram"),
+      cartao("fases-total", "fases começadas"), cartao("zerou-total", "vezes que zeraram o jogo")]));
+    var corpo = el("tbody");
+    for (var i = 0; i < 7; i++) {
+      var d = C.dia(i); if (d < "2026-12-20") break; // antes disso não havia contagem
+      var a = numero("abriu-dia-" + d), j = numero("jogou-dia-" + d);
+      todos.push(a.pronto, j.pronto);
+      corpo.appendChild(el("tr", {}, [el("td", { texto: d === hoje ? "Hoje" : d.slice(8) + "/" + d.slice(5, 7) }), el("td", {}, [a]), el("td", {}, [j])]));
+    }
+    area.appendChild(el("div", { classe: "bloco" }, [el("h3", { texto: "Pessoas por dia (últimos 7 dias)" }),
+      el("table", { classe: "tab-dias" }, [el("thead", {}, [el("tr", {}, [el("th", { texto: "Dia" }), el("th", { texto: "Abriram" }), el("th", { texto: "Jogaram" })])]), corpo])]));
+    var aviso = el("p", { classe: "dica", role: "status" });
+    var btn = el("button", { classe: "btn", type: "button", texto: "Atualizar números", disabled: "", onclick: function () { abrir("contador"); } });
+    area.appendChild(btn); area.appendChild(aviso);
+    Promise.all(todos).then(function () { if (falhou) aviso.textContent = "Alguns números não chegaram. Espere uns segundos e aperte Atualizar."; });
+    setTimeout(function () { btn.disabled = false; }, 10000); // o serviço aceita 30 consultas a cada 10 s
   }
 
   // ---------- pedidos do povo ----------
