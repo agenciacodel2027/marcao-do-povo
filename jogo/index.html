@@ -792,7 +792,7 @@ const clouds=Array.from({length:5},(_,i)=>({x:i*230-100,y:20+(i%3)*40,w:.7+(i%2)
 const FILHAS=[{id:'alice',n:'ALICE',k:.39,at:'LAÇO DE CHOQUE!'},{id:'luisa',n:'LUÍSA',k:.3,at:'MAÇÃ DA LUÍSA!'}];
 let FI=null; // as duas nesta fase: st = bolha (esperando) ou junto (acompanhando)
 let FAR=[];  // laços e maçãs no ar
-const FIMG={};function fimg(n){if(!FIMG[n]){FIMG[n]=new Image();FIMG[n].src='filhas/'+n+'.webp'}return FIMG[n]}
+const FIMG={};function fimg(n){if(!FIMG[n]){FIMG[n]=new Image();FIMG[n].src='filhas2/'+n+'.webp'}return FIMG[n]}
 function comecaFilhas(i){FAR=[];const q=i%2,v=LEVELS[i].type==='vine',last=v&&VS[VS.length-1].p;
   FI=FILHAS.map((f,k)=>({f,k,st:k===q?'bolha':i>0?'junto':'fora',x:k===q?(v?(last[last.length-1][0]+last[last.length-1][1])/2-20:LEVELS[i].expo?620:600+Math.random()*210):60-k*30,y:k===q?TOP+50+Math.random()*60:TOP+60+k*40,z:0,dir:k===q?-1:1,t:0,fe:0,cd:200+k*110,mamaCd:700,inv:0,mama:0,walk:0,pose:0,moving:false}));const b=FI[q];if(!v)for(const o of[BROC])if(o&&Math.abs(o.x-b.x)<130)o.x=b.x>500?b.x-160-Math.random()*60:b.x+170}
 function salvaFilha(q,sozinha){if(q.st!=='bolha')return;q.st='junto';q.fe=95;q.cd=150;score+=300;snd('win');const y=LEVELS[L].type==='vine'?VINE_Y:q.y;
@@ -2665,7 +2665,7 @@ function make3D(){
       o.b.position.x+=o.dir*o.sp;if(Math.abs(o.b.position.x)>840){o.run=false;o.wait=500+Math.random()*900;continue}
       o.b.rotation.y=o.dir>0?-.3:Math.PI+.3;const u=o.b.userData,w=Math.sin(frame*.55+o.ph);
       u.legs[0].rotation.z=w*.75;u.legs[1].rotation.z=-w*.75;u.bd.position.y=Math.abs(w)*3;u.bd.rotation.z=-.18;u.nk.rotation.z=-.15+Math.sin(frame*.55+o.ph)*.08}}
-  const FTX={};function ftex(n){if(!FTX[n]){const t=new T3.TextureLoader().load('filhas/'+n+'.webp');t.encoding=T3.LinearEncoding;t.anisotropy=AN;FTX[n]=t}return FTX[n]}
+  const FTX={};function ftex(n){if(!FTX[n]){const t=new T3.TextureLoader().load('filhas2/'+n+'.webp');t.encoding=T3.LinearEncoding;t.anisotropy=AN;FTX[n]=t}return FTX[n]}
   const FW={alice:[271,297,274,272,296],luisa:[278,298,284,283,298,298]},FH={alice:[303,303,301,299,287],luisa:[302,303,301,301,293,303]};for(const n in FW)for(let k=0;k<FW[n].length;k++)ftex(n+k);
   // touro e peão da Expocorô
   const ROT={};function carregaRodeio(){if(ROT.touro0)return;for(const n of['touro0','touro1','touro2','peao0','peao1','peao2','e_peao0','e_peao1','e_peao2']){const t=new T3.TextureLoader().load('rodeio/'+n+'.webp');t.encoding=T3.LinearEncoding;t.anisotropy=AN;ROT[n]=t}}
