@@ -93,7 +93,21 @@ select option{background:var(--marinho)}
 .vazio{color:var(--apagado);text-align:center;padding:30px}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--marinho);border:1px solid var(--borda);border-radius:999px;padding:10px 20px;box-shadow:0 10px 30px rgba(0,0,0,.4);z-index:50}
 [hidden]{display:none!important}
+/* início, busca e saúde (21/12) */
+.busca{width:100%;margin:0 0 10px}
+.abas button .bolinha.amarela{background:var(--alerta);color:#3a2a00}
+.ola{font-size:1.05rem;margin:0 0 14px;color:var(--apagado)}
+.atalhos{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.atalhos .btn{justify-content:center;border-radius:14px;padding:14px 10px;text-align:center}
+.saude li{margin:6px 0}
+.saude .ok-tudo{color:var(--ok);font-weight:700}
+.saude .grupo{margin:12px 0 4px;font-weight:700}
+.saude .ir{margin-left:6px}
+.arq .uso{display:inline-block;margin-top:4px;font-size:.7rem;padding:1px 7px;border-radius:999px;background:rgba(52,211,153,.18);color:var(--ok)}
+.arq .uso.nao{background:rgba(255,255,255,.08);color:var(--apagado)}
+.atalho-teclado{font-size:.75rem;color:var(--apagado);padding:10px 12px 0}
 @media (max-width:820px){
+  .atalho-teclado{display:none}
   .app{grid-template-columns:1fr}
   .lado{position:static;height:auto;border-right:0;border-bottom:1px solid var(--borda)}
   .abas{display:flex;overflow-x:auto;gap:4px}
@@ -134,12 +148,15 @@ select option{background:var(--marinho)}
   <aside class="lado">
     <div class="logo"><svg class="chapeu"><use href="#i-chapeu"/></svg><span>Painel <b>do Povo</b></span></div>
     <div class="selo-premium" title="Conta do Marcão: acesso total"><span class="selo-estrela">★</span><span>Marcão<small>Administrador · Premium</small></span></div>
+    <input type="search" class="busca" id="busca" placeholder="Procurar (ex.: foto, WhatsApp, música)" aria-label="Procurar no painel">
     <nav class="abas" id="abas"></nav>
+    <p class="atalho-teclado">Dica: Ctrl+S salva no site.</p>
   </aside>
   <main class="conteudo">
     <div class="barra">
       <h1 id="tituloAba"></h1>
       <span class="estado" id="estado">Tudo salvo</span>
+      <button class="btn" id="btnDesfazer" type="button" hidden title="Joga fora o que você mudou e volta para o que está no site">Desfazer</button>
       <button class="btn btn-azul" id="btnSalvar" type="button" disabled>Salvar no site</button>
       <a class="btn" href="../" target="_blank" rel="noopener">Ver site</a>
       <button class="btn" id="btnSair" type="button">Sair</button>
@@ -209,18 +226,21 @@ select option{background:var(--marinho)}
     $("#estado").textContent = "Alterações não salvas";
     $("#estado").className = "estado sujo";
     $("#btnSalvar").disabled = false;
+    $("#btnDesfazer").hidden = false;
   }
   function marcarLimpo() {
     sujo = false;
     $("#estado").textContent = "Tudo salvo";
     $("#estado").className = "estado";
     $("#btnSalvar").disabled = true;
+    $("#btnDesfazer").hidden = true;
   }
   window.addEventListener("beforeunload", function (e) { if (sujo) { e.preventDefault(); e.returnValue = ""; } });
 
   // ---------- o que cada aba edita ----------
   var ICONES = [["picole", "Picolé"], ["escudo", "Escudo"], ["estrela", "Estrela"], ["estrada", "Estrada"], ["chapeu", "Chapéu"], ["medalha", "Medalha"], ["enxada", "Enxada"], ["raiz", "Raiz (árvore)"], ["coracao", "Coração"], ["aliancas", "Alianças"]];
   var ABAS = [
+    { id: "inicio", nome: "Início", especial: true },
     { id: "marketing", nome: "Marketing" },
     { id: "contador", nome: "Acessos do jogo" },
     { sep: "Site" },
@@ -232,14 +252,6 @@ select option{background:var(--marinho)}
             { c: "foto", r: "Foto", t: "midia" }, { c: "video", r: "Vídeo (opcional, sem som, repete)", t: "midia" },
             { linha: [{ c: "numero", r: "Número forte (ex.: R$ 1,99 mi). Só com fonte!" }, { c: "numero_texto", r: "O que é esse número" }] },
             { linha: [{ c: "botao", r: "Texto do botão" }, { c: "link", r: "Para onde vai (#historia, #lutas, #quem, #videos, #canal ou link)" }] }] }
-      ] },
-    { id: "abertura", nome: "Abertura (antiga)", dica: "No site novo, o topo é a aba Banners. Estes campos só valem se voltar para a versão antiga.",
-      campos: [
-        { c: "abertura.selo", r: "Selo (em cima do título)" },
-        { linha: [{ c: "abertura.titulo1", r: "Título, parte 1" }, { c: "abertura.titulo2", r: "Título, parte 2 (fica azul)" }, { c: "abertura.titulo3", r: "Título, parte 3" }] },
-        { c: "abertura.frase", r: "Frase embaixo do título", t: "area" },
-        { c: "abertura.video", r: "Vídeo da abertura (curto, sem som, repete)", t: "midia" },
-        { c: "abertura.foto", r: "Foto (aparece enquanto o vídeo carrega)", t: "midia" }
       ] },
     { id: "valores", nome: "Quem é o Marcão", dica: "Os cartões de quem é o Marcão: preparado, homem de fibra, trabalhador, raiz, pai, esposo. A foto é opcional e aparece junto do texto. Foto de farda, só no álbum.",
       campos: [
@@ -370,6 +382,14 @@ select option{background:var(--marinho)}
         { titulo: "Rodapé" },
         { c: "rodape.aviso_legal", r: "Aviso legal", t: "area" },
         { c: "rodape.privacidade", r: "Texto de privacidade (LGPD)", t: "area" }
+      ] },
+    { id: "abertura", nome: "Abertura (antiga)", dica: "No site novo, o topo é a aba \"Topo do site\". Estes campos só valem se voltar para a versão antiga.",
+      campos: [
+        { c: "abertura.selo", r: "Selo (em cima do título)" },
+        { linha: [{ c: "abertura.titulo1", r: "Título, parte 1" }, { c: "abertura.titulo2", r: "Título, parte 2 (fica azul)" }, { c: "abertura.titulo3", r: "Título, parte 3" }] },
+        { c: "abertura.frase", r: "Frase embaixo do título", t: "area" },
+        { c: "abertura.video", r: "Vídeo da abertura (curto, sem som, repete)", t: "midia" },
+        { c: "abertura.foto", r: "Foto (aparece enquanto o vídeo carrega)", t: "midia" }
       ] },
     { sep: "Povo" },
     { id: "redesMarcao", nome: "★ Redes do Marcão", especial: true },
@@ -544,24 +564,111 @@ select option{background:var(--marinho)}
       if (!confirm("Achei trechos que podem dar problema com a lei eleitoral (veja no topo). Salvar mesmo assim?")) return;
     }
     var b = this; b.disabled = true;
-    api("POST", "../api/conteudo", dados).then(function () { marcarLimpo(); avisar(nuvem ? "Salvo! O site muda em 1 ou 2 minutos. TMJ!" : "Salvo! O site já mudou. TMJ!"); })
+    api("POST", "../api/conteudo", dados).then(function () { marcarLimpo(); desenharAbas(); avisar(nuvem ? "Salvo! O site muda em 1 ou 2 minutos. TMJ!" : "Salvo! O site já mudou. TMJ!"); })
       .catch(function (e) { b.disabled = false; avisar("Não salvou: " + e.message); });
+  });
+
+  // ---------- busca nas abas ----------
+  function semAcento(s) { return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase(); }
+  function rotulos(campos, out) {
+    (campos || []).forEach(function (d) { if (d.r) out.push(d.r); if (d.titulo && !d.c) out.push(d.titulo); if (d.linha) rotulos(d.linha, out); if (d.campos) rotulos(d.campos, out); });
+    return out;
+  }
+  ABAS.forEach(function (a) { if (!a.sep) a.busca = semAcento([a.nome, a.dica || ""].concat(rotulos(a.campos, [])).join(" ")); });
+  var termo = "";
+  $("#busca").addEventListener("input", function () { termo = semAcento(this.value.trim()); desenharAbas(); });
+  $("#busca").addEventListener("keydown", function (e) {
+    if (e.key !== "Enter") return;
+    var achou = ABAS.filter(function (a) { return !a.sep && termo && a.busca.indexOf(termo) >= 0; })[0];
+    if (achou) abrir(achou.id);
+  });
+
+  // ---------- saúde do site: lei, arquivos que sumiram, campos importantes vazios ----------
+  var CHAVE_ABA = {}; // "lutas" -> "lutas", "redes" -> "canal"...
+  ABAS.forEach(function (a) { (a.campos || []).forEach(function (d) { (d.linha || [d]).forEach(function (x) { if (x.c) { var k = x.c.split(".")[0]; if (!CHAVE_ABA[k]) CHAVE_ABA[k] = a.id; } }); }); });
+  function percorrer(o, cam, cb) {
+    if (typeof o === "string") cb(o, cam);
+    else if (Array.isArray(o)) o.forEach(function (x, i) { percorrer(x, cam.concat(i), cb); });
+    else if (o && typeof o === "object") Object.keys(o).forEach(function (k) { percorrer(o[k], cam.concat(k), cb); });
+  }
+  var PASTA_MIDIA = /^(img|video|som|uploads)\/[^\s]+\.[a-z0-9]{2,4}$/i;
+  function arquivosUsados() {
+    var usados = {};
+    percorrer(dados, [], function (t) { if (PASTA_MIDIA.test(t.trim())) usados[t.trim()] = true; });
+    return usados;
+  }
+  function checarSaude() {
+    var p = [];
+    if (!dados) return p;
+    percorrer(dados, [], function (t, cam) {
+      var aba = CHAVE_ABA[cam[0]];
+      if (aba === "abertura") return; // a versão antiga não aparece no site
+      PROIBIDO.forEach(function (r) { if (r[0].test(t)) p.push({ tipo: "lei", aba: aba, texto: r[1] + ": \"" + (t.length > 80 ? t.slice(0, 80) + "..." : t) + "\"" }); });
+    });
+    var b = (dados.banners || [])[0];
+    if (!b || !String(b.titulo || "").trim()) p.push({ tipo: "vazio", aba: "banners", texto: "O topo do site está sem título." });
+    else if (!b.foto && !b.video) p.push({ tipo: "vazio", aba: "banners", texto: "O topo do site está sem foto." });
+    (dados.numeros || []).forEach(function (n) { if (String(n.valor || "").trim() && !String(n.rotulo || "").trim()) p.push({ tipo: "vazio", aba: "numeros", texto: "O número " + (n.prefixo || "") + n.valor + (n.sufixo || "") + " está sem explicação." }); });
+    ((dados.lutas || {}).itens || []).forEach(function (l) { if (!String(l.texto || "").trim()) p.push({ tipo: "vazio", aba: "lutas", texto: "O card \"" + (l.rodovia || "sem nome") + "\" está sem texto." }); });
+    ((dados.reconhece || {}).itens || []).forEach(function (r) { if (r.mostrar !== false && (!String(r.autor || "").trim() || !String(r.cargo || "").trim())) p.push({ tipo: "vazio", aba: "reconhece", texto: "Uma citação aparece sem quem disse ou sem onde e quando: \"" + String(r.texto || "").slice(0, 50) + "\"" }); });
+    Object.keys(dados.redes || {}).forEach(function (k) { var u = String(dados.redes[k] || "").trim(); if (u && !/^https:\/\//.test(u)) p.push({ tipo: "vazio", aba: "canal", texto: "O link do " + (NOME_REDE[k] || k) + " precisa começar com https:// (senão não aparece no site)." }); });
+    var zap = String((dados.canal || {}).whatsapp || "").replace(/\D/g, "");
+    if (zap && (zap.length < 10 || zap.length > 13)) p.push({ tipo: "vazio", aba: "canal", texto: "O WhatsApp parece incompleto (" + zap + ")." });
+    return p;
+  }
+  // fotos, vídeos e sons que o site usa mas não abrem mais (confere um por um na internet)
+  function arquivosSumidos() {
+    var vistos = {}, lista = [];
+    percorrer(dados, [], function (t, cam) {
+      var v = t.trim(), aba = CHAVE_ABA[cam[0]];
+      if (aba === "abertura" || !PASTA_MIDIA.test(v) || vistos[v]) return;
+      vistos[v] = true; lista.push({ v: v, aba: aba });
+    });
+    return Promise.all(lista.map(function (x) {
+      return fetch(caminhoMidia(x.v), { method: "HEAD", cache: "no-store" })
+        .then(function (r) { return r.status === 404 ? { tipo: "arquivo", aba: x.aba, texto: "O arquivo " + x.v + " não abre mais. Escolha outro." } : null; })
+        .catch(function () { return null; }); // sem internet não acusa nada
+    })).then(function (r) { return r.filter(Boolean); });
+  }
+
+  // ---------- desfazer e Ctrl+S ----------
+  $("#btnDesfazer").addEventListener("click", function () {
+    if (!confirm("Jogar fora o que você mudou e voltar para o que está no site?")) return;
+    carregarConteudo().then(function () { marcarLimpo(); $("#areaAlerta").textContent = ""; abrir(abaAtual); avisar("Pronto, voltou para o que está no site."); })
+      .catch(function (e) { avisar("Não deu: " + e.message); });
+  });
+  document.addEventListener("keydown", function (e) {
+    if ((e.ctrlKey || e.metaKey) && (e.key === "s" || e.key === "S")) {
+      if ($("#telaApp").hidden) return;
+      e.preventDefault();
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); // grava o campo que estava sendo digitado
+      if (!$("#btnSalvar").disabled && !$("#btnSalvar").hidden) $("#btnSalvar").click();
+      else avisar(sujo ? "Abra uma aba do site para salvar." : "Já está tudo salvo.");
+    }
   });
 
   // ---------- abas ----------
   function desenharAbas() {
     var nav = $("#abas"); nav.textContent = "";
     var novas = demandas.filter(function (d) { return d.status === "nova"; }).length;
+    var problemas = checarSaude().length;
+    var mostrouSep = null;
     ABAS.forEach(function (a) {
-      if (a.sep) { nav.appendChild(el("div", { classe: "sep", texto: a.sep })); return; }
+      if (a.sep) { if (!termo) nav.appendChild(el("div", { classe: "sep", texto: a.sep })); return; }
+      if (termo && a.busca.indexOf(termo) < 0) return;
+      mostrouSep = true;
       var b = el("button", { type: "button", classe: a.id === abaAtual ? "ativa" : "", onclick: function () { abrir(a.id); } }, [el("span", { texto: a.nome })]);
       if (a.id === "pedidos" && novas) b.appendChild(el("span", { classe: "bolinha", texto: String(novas) }));
+      if (a.id === "inicio" && problemas) b.appendChild(el("span", { classe: "bolinha amarela", title: "Coisas para conferir", texto: String(problemas) }));
       nav.appendChild(b);
     });
+    if (termo && !mostrouSep) nav.appendChild(el("p", { classe: "dica", style: "padding:8px 12px", texto: "Nada com esse nome." }));
   }
   function abrir(id) {
-    abaAtual = id;
     var a = ABAS.filter(function (x) { return x.id === id; })[0];
+    if (!a) { id = "inicio"; a = ABAS[0]; }
+    abaAtual = id;
+    try { history.replaceState(null, "", "#" + id); } catch (e) {}
     $("#tituloAba").textContent = a.nome;
     $("#areaAlerta").textContent = "";
     var area = $("#area"); area.textContent = "";
@@ -569,6 +676,7 @@ select option{background:var(--marinho)}
     window.scrollTo(0, 0);
     $("#btnSalvar").hidden = $("#estado").hidden = id === "marketing" || id === "contador";
     area.dataset.aba = id;
+    if (id === "inicio") return abaInicio(area);
     if (id === "marketing") return abaMarketing(area);
     if (id === "contador") return abaContador(area);
     if (id === "redesMarcao") return montarMinhasRedes(area);
@@ -584,6 +692,81 @@ select option{background:var(--marinho)}
       if ((d.t === "lista" || d.t === "textos") && bloco.children.length) { area.insertBefore(bloco, c); bloco = el("div", { classe: "bloco" }); }
     });
     if (bloco.children.length) area.appendChild(bloco);
+  }
+
+  // ---------- início: resumo, atalhos e conferência do site ----------
+  function abaInicio(area) {
+    var h = Number(new Date().toLocaleString("en-US", { timeZone: "America/Sao_Paulo", hour: "numeric", hour12: false })) % 24;
+    area.appendChild(el("p", { classe: "ola", texto: (h < 12 ? "Bom dia" : h < 18 ? "Boa tarde" : "Boa noite") + ", Marcão! Aqui está o resumo do seu site. TMJ!" }));
+
+    // atalhos
+    var redes = (dados && dados.redes) || {};
+    var at = el("div", { classe: "atalhos" });
+    function atalho(texto, fn, href) {
+      at.appendChild(href ? el("a", { classe: "btn", href: href, target: "_blank", rel: "noopener", texto: texto }) : el("button", { type: "button", classe: "btn", texto: texto, onclick: fn }));
+    }
+    atalho("🖼️ Mudar o topo do site", function () { abrir("banners"); });
+    atalho("🏆 Lutas e resultados", function () { abrir("lutas"); });
+    atalho("📸 Subir fotos e vídeos", function () { abrir("arquivos"); });
+    if (nuvem && nuvem.marketing) atalho("📣 Marketing e postagens", function () { abrir("marketing"); });
+    atalho("🌐 Ver o site", null, "../");
+    atalho("🎮 Abrir o jogo", null, "../jogo/");
+    if (/^https:\/\//.test(String(redes.instagram || ""))) atalho("📱 Meu Instagram", null, redes.instagram);
+    area.appendChild(at);
+
+    // jogo: hoje e total
+    var C = window.MarcaoContador;
+    if (C) {
+      var hoje = C.dia();
+      var cart = function (chave, texto) {
+        var b = el("b", { texto: "—" });
+        C.ler(chave).then(function (n) { b.textContent = n.toLocaleString("pt-BR"); }).catch(function () {});
+        return el("div", { classe: "conta" }, [b, el("span", { texto: texto })]);
+      };
+      area.appendChild(el("h3", { texto: "Jogo Marcão Herói" }));
+      area.appendChild(el("div", { classe: "contas" }, [
+        cart("abriu-dia-" + hoje, "pessoas abriram hoje"), cart("jogou-dia-" + hoje, "pessoas jogaram hoje"),
+        cart("abriu-pessoas", "pessoas no total"), cart("jogou-pessoas", "jogaram no total")]));
+      area.appendChild(el("p", { classe: "dica" }, ["Mais números na aba ", el("a", { href: "#contador", texto: "Acessos do jogo", onclick: function (e) { e.preventDefault(); abrir("contador"); } }), "."]));
+    }
+
+    // conferência do site
+    var box = el("div", { classe: "bloco saude" });
+    area.appendChild(box);
+    var base = checarSaude();
+    conferencia(box, base, true);
+    arquivosSumidos().then(function (s) { if (abaAtual === "inicio" && box.isConnected) conferencia(box, base.concat(s), false); });
+
+    // conteúdo em números
+    var d = dados || {};
+    var qt = function (l) { return Array.isArray(l) ? l.length : 0; };
+    var resumo = [
+      [qt((d.lutas || {}).itens), "lutas no site"], [qt((d.album || {}).fotos), "fotos no álbum"],
+      [qt((d.videos || {}).itens), "vídeos"], [qt(((d.reconhece || {}).itens || []).filter(function (r) { return r.mostrar !== false; })), "citações e moções"],
+      [qt(arquivos), "arquivos guardados"]
+    ];
+    area.appendChild(el("h3", { texto: "O que tem no site" }));
+    area.appendChild(el("div", { classe: "contas" }, resumo.map(function (r) { return el("div", { classe: "conta" }, [el("b", { texto: String(r[0]) }), el("span", { texto: r[1] })]); })));
+  }
+  function conferencia(box, p, carregando) {
+    box.textContent = "";
+    box.appendChild(el("h3", { texto: "Conferência do site" }));
+    if (carregando) box.appendChild(el("p", { classe: "dica", texto: "Conferindo se todas as fotos e vídeos abrem..." }));
+    if (!p.length && !carregando) box.appendChild(el("p", { classe: "ok-tudo", texto: "✓ Tudo certo: nada contra a lei eleitoral, nenhuma foto sumida e nenhum campo importante vazio." }));
+    else if (p.length) {
+      box.appendChild(el("p", { classe: "dica", texto: "Achei " + p.length + (p.length === 1 ? " coisa" : " coisas") + " para você conferir. Toque em Abrir para ir direto ao lugar." }));
+      [["lei", "⚠️ Lei eleitoral (até 15/08/2028: sem pedir voto, sem número, sem falar de campanha)"], ["arquivo", "🖼️ Fotos e vídeos que sumiram"], ["vazio", "✏️ Campos para completar"]].forEach(function (g) {
+        var itens = p.filter(function (x) { return x.tipo === g[0]; });
+        if (!itens.length) return;
+        box.appendChild(el("div", { classe: "grupo", texto: g[1] }));
+        var ul = el("ul");
+        itens.forEach(function (x) {
+          var nomeAba = (ABAS.filter(function (a) { return a.id === x.aba; })[0] || {}).nome;
+          ul.appendChild(el("li", {}, [x.texto, nomeAba ? el("button", { type: "button", classe: "btn btn-peq ir", texto: "Abrir " + nomeAba, onclick: function () { abrir(x.aba); } }) : null]));
+        });
+        box.appendChild(ul);
+      });
+    }
   }
 
   // ---------- marketing (marketing.js) ----------
@@ -698,19 +881,37 @@ select option{background:var(--marinho)}
       fs.reduce(function (p, f) { return p.then(function () { return enviarArquivo(f).catch(function () {}); }); }, Promise.resolve())
         .then(function () { abrir("arquivos"); });
     });
-    area.appendChild(el("div", { classe: "bloco" }, [arq, el("button", { type: "button", classe: "btn btn-azul", texto: "Subir arquivos", onclick: function () { arq.click(); } })]));
+    var usados = arquivosUsados();
+    var procura = el("input", { type: "search", placeholder: "Procurar arquivo pelo nome", style: "flex:1;min-width:180px" });
+    var tipo = el("select", {}, [["todos", "Todos"], ["img", "Fotos"], ["video", "Vídeos"], ["som", "Sons"], ["uso", "Usados no site"], ["sobra", "Não usados"]].map(function (o) { return el("option", { value: o[0], texto: o[1] }); }));
+    var conta = el("span", { classe: "estado" });
+    area.appendChild(el("div", { classe: "bloco filtros" }, [arq, el("button", { type: "button", classe: "btn btn-azul", texto: "Subir arquivos", onclick: function () { arq.click(); } }), procura, tipo, conta]));
     var g = el("div", { classe: "arquivos" });
-    arquivos.forEach(function (a) {
-      var tp = tipoArq(a), m;
-      if (tp === "video") { m = el("video", { preload: "metadata", muted: "" }); m.src = "../" + a; }
-      else if (tp === "som") m = el("div", { classe: "ic-som", texto: "♪" });
-      else { m = el("img", { alt: "", loading: "lazy" }); m.src = "../" + a; }
-      g.appendChild(el("div", { classe: "arq", title: "Clique para copiar o caminho", style: "cursor:pointer", onclick: function () {
-        if (navigator.clipboard) navigator.clipboard.writeText(a).then(function () { avisar("Caminho copiado: " + a); }, function () { avisar(a); });
-        else avisar(a);
-      } }, [m, el("div", { texto: a })]));
-    });
     area.appendChild(g);
+    function desenhar() {
+      g.textContent = "";
+      var q = semAcento(procura.value.trim()), f = tipo.value, n = 0;
+      arquivos.slice().reverse().forEach(function (a) { // os mais novos primeiro
+        var tp = tipoArq(a), usado = !!usados[a];
+        if (q && semAcento(a).indexOf(q) < 0) return;
+        if ((f === "img" || f === "video" || f === "som") && tp !== f) return;
+        if ((f === "uso" && !usado) || (f === "sobra" && usado)) return;
+        if (++n > 120) return; // não pesar no celular
+        var m;
+        if (tp === "video") { m = el("video", { preload: "metadata", muted: "" }); m.src = caminhoMidia(a); }
+        else if (tp === "som") m = el("div", { classe: "ic-som", texto: "♪" });
+        else { m = el("img", { alt: "", loading: "lazy" }); m.src = caminhoMidia(a); }
+        g.appendChild(el("div", { classe: "arq", title: "Clique para copiar o caminho", style: "cursor:pointer", onclick: function () {
+          if (navigator.clipboard) navigator.clipboard.writeText(a).then(function () { avisar("Caminho copiado: " + a); }, function () { avisar(a); });
+          else avisar(a);
+        } }, [m, el("div", {}, [a, el("br"), el("span", { classe: "uso" + (usado ? "" : " nao"), texto: usado ? "usado no site" : "não usado" })])]));
+      });
+      conta.textContent = n > 120 ? "Mostrando 120 de " + n + ". Procure pelo nome." : n + (n === 1 ? " arquivo" : " arquivos");
+      if (!n) g.appendChild(el("div", { classe: "vazio", texto: "Nenhum arquivo assim." }));
+    }
+    procura.addEventListener("input", desenhar);
+    tipo.addEventListener("change", desenhar);
+    desenhar();
   }
 
   // ---------- backups ----------
@@ -772,7 +973,8 @@ select option{background:var(--marinho)}
     Promise.all([carregarConteudo(), carregarDemandas(), carregarArquivos()]).then(function () {
       $("#telaApp").hidden = false;
       marcarLimpo();
-      abrir(demandas.some(function (d) { return d.status === "nova"; }) ? "pedidos" : nuvem && nuvem.marketing ? "marketing" : "abertura");
+      var pedido = location.hash.slice(1);
+      abrir(demandas.some(function (d) { return d.status === "nova"; }) ? "pedidos" : ABAS.some(function (a) { return a.id === pedido; }) ? pedido : "inicio");
     }).catch(function (e) { avisar("Erro ao carregar: " + e.message); });
   }
 
