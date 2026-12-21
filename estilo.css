@@ -595,7 +595,7 @@ html.contraste .poeira,html.contraste .cena-fundo{display:none}
 .nov{background:#fff;color:#33415e;border-radius:14px;overflow:hidden;box-shadow:0 10px 26px rgba(20,40,90,.16)}
 .nov img,.nov video{display:block;width:100%;height:auto;max-height:560px;object-fit:contain;background:#0a2463}
 .nov-texto{padding:18px 20px 20px}.nov-texto p{margin:0 0 .7em;overflow-wrap:anywhere}.nov-texto h3{margin:0 0 .4em;color:#0a2463}
-.nov-data{font-size:.9rem;color:#5a6a8a}.nov-links{display:flex;gap:16px;flex-wrap:wrap}.nov-links a{color:#1b4db3;font-weight:700}
+.nov-data{font-size:.9rem;color:#5a6a8a}.nov-resumo{display:-webkit-box;-webkit-line-clamp:3;line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.nov-ig{display:inline-block;margin-top:4px;padding:10px 18px;border-radius:999px;background:#ffcc29;color:#0a2463;font-weight:800;text-decoration:none}.nov-ig:hover{background:#ffe27a}.nov-botoes{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.nov img{aspect-ratio:4/5;object-fit:cover}.nov-links{display:flex;gap:16px;flex-wrap:wrap}.nov-links a{color:#1b4db3;font-weight:700}
 
 /* celular e tablet: a cena da casa cabe inteira na largura da tela (antes ficava com 780px e cortava) */
 @media (max-width:1000px){.casa-risco{width:100%}.cap.arte-casa{padding-bottom:calc(47.2vw + 90px)}.cena-botoes{bottom:calc(47.2vw + 22px)}}

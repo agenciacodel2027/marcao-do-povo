@@ -507,19 +507,21 @@
     if (!l.length) return;
     var g = $("#novGrade"), mais = $("#novMais"), n = 0;
     function leva() {
-      l.slice(n, n + 6).forEach(function (p) {
+      l.slice(n, n + 3).forEach(function (p) {
         var c = el("article", "nov"), m = (p.midias || [])[0], u = m && url(m), d = /^(\d+)-(\d+)-(\d+)/.exec(p.data || "");
         if (u && /\.mp4$/.test(u)) { var v = el("video"); v.src = u; v.controls = true; v.preload = "metadata"; v.playsInline = true; c.appendChild(v); }
         else if (u) c.appendChild(imagem(u, p.titulo || "Publicação"));
         var t = el("div", "nov-texto");
         if (d) t.appendChild(el("p", "nov-data", d[3] + "/" + d[2] + "/" + d[1]));
         if (p.titulo) t.appendChild(el("h3", "", p.titulo));
-        String(p.texto || "").split(/\n+/).forEach(function (x) { if (x.trim()) t.appendChild(el("p", "", x)); });
-        var ls = el("p", "nov-links"); ["instagram", "facebook"].forEach(function (r) { var x = (p.links || {})[r]; if (/^https:\/\//.test(x || "")) { var a = el("a", "", r === "instagram" ? "Comentar no Instagram" : "Comentar no Facebook"); a.href = x; a.target = "_blank"; a.rel = "noopener"; ls.appendChild(a); } });
-        if (ls.childNodes.length) t.appendChild(ls);
+        // só o começo da legenda: o resto a pessoa lê no Instagram
+        var linhas = String(p.resumo || p.texto || "").split(/\n+/).filter(function (x) { return x.trim(); });
+        if (linhas.length) t.appendChild(el("p", "nov-resumo", linhas.slice(0, 2).join(" ")));
+        var ig = (p.links || {}).instagram, ir = /^https:\/\/(www\.)?instagram\.com\//.test(ig || "") ? ig : "https://www.instagram.com/omarcaobr/";
+        var a = el("a", "nov-ig", "Ver no Instagram"); a.href = ir; a.target = "_blank"; a.rel = "noopener"; t.appendChild(a);
         c.appendChild(t); g.appendChild(c);
       });
-      n += 6; mais.hidden = n >= l.length;
+      n += 3; mais.hidden = n >= l.length;
     }
     mais.addEventListener("click", leva); leva(); $("#novidades").hidden = false;
   }
