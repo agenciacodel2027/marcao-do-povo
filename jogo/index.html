@@ -597,7 +597,35 @@ function updCinema(){
     LX.walkers=LX.walkers.filter(w=>!w.gone)}}
 /* ---------- fase da Expocorô: parque, portal, arena e montaria no touro ---------- */
 let MACA=null; // maçã do amor: recupera vida
-const TOUROS=[{n:'Pé de Vento',c:[1,1,1]},{n:'Trovão do Cerrado',c:[.74,.62,.6]},{n:'Buracão, o touro do Barão',c:[.44,.4,.46]}];
+const TOUROS=[{n:'Pé de Vento',r:'nelore',c:[1,1,1]},{n:'Trovão do Cerrado',r:'preto',c:[1,1,1]},{n:'Buracão, o touro do Barão',r:'barao',c:[1,1,1]}];
+function touroIdx(){return Math.max(0,Math.min(2,LX.n-(['sai','fim','laco0','laco'].includes(LX.fase)?1:0)))}
+// locução do rodeio (voz Algieba em rodeio/loc/*.mp3); sem o arquivo, fica só o texto na tela
+const LOC_K=['segura','aguenta',null,'pulo','que'];let LOCA={},LOCnow=null;
+function loc(k){try{if(!musicOn||!k)return;let a=LOCA[k];if(!a){a=LOCA[k]=new Audio('rodeio/loc/'+k+'.mp3');a.addEventListener('error',()=>{a.bad=1})}if(a.bad)return;a.currentTime=0;a.volume=.95;LOCnow=a;a.play().catch(()=>{})}catch(e){}}
+const locOcupado=()=>LOCnow&&!LOCnow.paused&&!LOCnow.ended&&!LOCnow.bad;
+function locQ(k,d,leve){if(!LX||!k)return;LX.lq=LX.lq||[];if(leve&&(LX.lq.length||locOcupado()))return;LX.lq.push({k,d:d||0})}
+function locTick(){const q=LX&&LX.lq&&LX.lq[0];if(!q)return;if(q.d>0){q.d--;return}if(locOcupado())return;LX.lq.shift();loc(q.k)}
+function updLaco(){const R=LX,Q=R.laco;Q.t++;if(Math.abs(R.x-480)<660)R.x+=R.dir*5.4;
+  if(!(p.atk>0))p.cutOk=true;const hit=p.atk>0&&p.atkType&&p.cutOk;if(hit)p.cutOk=false;
+  if(!Q.bz&&Q.t>40){const e=Math.random()<.5;Q.bz={x:e?-40:W+40,y:TOP+30+Math.random()*(BOT-TOP-50),dir:e?1:-1,sp:3+Q.n*.6+nivel*.4,t:0,st:'corre',ty:0};mugido()}
+  const B=Q.bz;
+  if(B){B.t++;
+    if(B.st==='corre'){B.x+=B.dir*B.sp;B.y=Math.max(TOP+10,Math.min(BOT-5,B.y+Math.sin(B.t*.05)*1.6));if(B.t%10===0)dust(B.x,B.y,1);
+      if(B.t>60&&((B.dir>0&&B.x>W-60)||(B.dir<0&&B.x<60)))B.dir*=-1;else if(B.t%90===0&&Math.random()<.4)B.dir*=-1}
+    else if(B.st==='preso'&&++B.ty>80){Q.bz=null;Q.t=0;Q.n++;
+      if(Q.n>=Q.tot){R.fase='fim';R.fin=0;lxMsg('Campeão do rodeio e da prova do laço! Palmas para o peão, para o touro e para a nossa festa!',420);pop(W/2,130,'CAMPEÃO DA EXPOCORÔ!','#ffcc1a',58);LX.lq=[];locQ('campeao',20)}}}
+  if(Q.thr){const T=Q.thr;T.t++;
+    if(T.t===14){if(B&&B.st==='corre'&&Math.hypot(B.x-T.x,(B.y-T.y)*1.6)<62){B.st='preso';score+=300;snd('win');torcida(.2,2);pop(B.x,B.y-120,'LAÇOU!','#7dff5a',44);LX.lq=[];locQ('lacou');dropGem(B.x,B.y,1,1)}
+      else{pop(T.x,T.y-100,'ERROU!','#ff8a5a',34);locQ('errou',0,1)}}
+    if(T.t>26)Q.thr=null}
+  else if(hit&&B&&B.st==='corre'){const bx=B.x+B.dir*B.sp*7,dx=bx-p.x,dy=B.y-p.y,d=Math.hypot(dx,dy)||1,r=Math.min(1,210/d);Q.thr={x:p.x+dx*r,y:p.y+dy*r,t:0};snd('jump')}}
+function drawLaco(){const Q=LX.laco,B=Q.bz,im=rimg('touro0');c.lineCap='round';
+  if(B&&im.complete&&im.width){const k=.2,j=B.st==='corre'?Math.abs(Math.sin(B.t*.35))*6:0;c.fillStyle='rgba(0,0,0,.3)';c.beginPath();c.ellipse(B.x,B.y,40,8,0,0,7);c.fill();c.save();c.translate(B.x,B.y-j);c.scale(B.dir*k,k);c.drawImage(im,-im.width/2,-im.height);c.restore();
+    if(B.st==='preso'){c.strokeStyle='#d9b26a';c.lineWidth=3;c.beginPath();c.ellipse(B.x,B.y-40,24,9,0,0,7);c.stroke();c.beginPath();c.moveTo(B.x,B.y-40);c.quadraticCurveTo((B.x+p.x)/2,Math.min(B.y,p.y)-30,p.x+p.dir*20,p.y-95);c.stroke()}
+    else if(!Q.thr&&Math.hypot(B.x-p.x,B.y-p.y)<230&&(frame>>3)%2)outlined('SOCO! (laço)',B.x,B.y-90,22,'#ffcc1a','center')}
+  c.strokeStyle='#d9b26a';c.lineWidth=3;
+  if(Q.thr){const T=Q.thr,u=Math.min(1,T.t/14),x=p.x+(T.x-p.x)*u,y=(p.y-205)+(T.y-40-(p.y-205))*u-Math.sin(u*Math.PI)*50;c.beginPath();c.moveTo(p.x+p.dir*14,p.y-120);c.quadraticCurveTo((p.x+x)/2,Math.min(y,p.y-120)-40,x,y);c.stroke();c.beginPath();c.ellipse(x,y,26,10,0,0,7);c.stroke()}
+  else if(!(B&&B.st==='preso')){const a=frame*.35;c.beginPath();c.ellipse(p.x+Math.cos(a)*8,p.y-205,30,9,0,0,7);c.stroke();c.beginPath();c.moveTo(p.x+p.dir*14,p.y-120);c.lineTo(p.x+Math.cos(a)*30,p.y-205);c.stroke()}}
 const LOCUTOR=['Segura, peão!','Aguenta firme, Marcão!','É a Expocorô, Coromandel!','Olha o pulo do bicho!','Que montaria, minha gente!'];
 const SEG=480; // 8 segundos, a regra do rodeio
 function torcida(v,d){if(!ac||!musicOn)return;try{const n=ac.currentTime,s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noiseBuf();s.loop=true;f.type='bandpass';f.frequency.setValueAtTime(700,n);f.frequency.linearRampToValueAtTime(1250,n+d*.4);f.Q.value=.8;g.gain.setValueAtTime(.001,n);g.gain.linearRampToValueAtTime(v,n+d*.25);g.gain.exponentialRampToValueAtTime(.001,n+d);s.connect(f).connect(g).connect(outFx());s.start(n);s.stop(n+d)}catch(e){}}
@@ -610,8 +638,8 @@ function startRodeio(){LX={kind:'rodeio',fase:'portal',items:[],bins:[],walkers:
   pop(W/2,260,'BORA PRO RODEIO!','#ffcc1a',56);torcida(.1,2)}
 function entraArena(){{const q=esperando();if(q)salvaFilha(q,true)}LX.fase='entra';LX.t=0;LX.restored=true;LX.fogo=170;BROC=null;MACA=null;flashW=14;p.x=130;p.y=440;p.dir=1;p.ride=0;p.z=0;p.vz=0;tatu.x=70;tatu.y=492;tars=[];traps=[];
   const sv=(x,d)=>({x,y:TOP+20,z:0,dir:d,scale:.92,moving:false,walk:0,hx:x,ph:x,o:{suit:'#ff3d6e',arm:'#ff3d6e',pants:'#1f6fd1',skin:'#c68642',hair:'#222',cap:'#1f6fd1',boots:'#3a2a1a'}});LX.walkers=[sv(250,1),sv(830,-1)];
-  pop(W/2,190,'RODEIO DA EXPOCORÔ!','#ffcc1a',60);torcida(.22,3.2);snd('power');touroEntra()}
-function touroEntra(){LX.fase='entra';LX.t=0;LX.x=1110;LX.y=430;LX.dir=-1;LX.b=LX.v=0;lxMsg((LX.n===0&&!LX.quedas?'São 3 touros. ':'')+'Vem aí: '+TOUROS[LX.n].n+'! Encoste nele para montar e segure 8 segundos.',360)}
+  pop(W/2,190,'RODEIO DA EXPOCORÔ!','#ffcc1a',60);locQ('abre');torcida(.22,3.2);snd('power');touroEntra()}
+function touroEntra(){locQ('vem'+Math.min(2,LX.n),20);LX.fase='entra';LX.t=0;LX.x=1110;LX.y=430;LX.dir=-1;LX.b=LX.v=0;lxMsg((LX.n===0&&!LX.quedas?'São 3 touros. ':'')+'Vem aí: '+TOUROS[LX.n].n+'! Encoste nele para montar e segure 8 segundos.',360)}
 function montar(){LX.fase='pronto';LX.monta=true;LX.t=0;LX.b=LX.v=0;LX.puxa=0;LX.ev=null;LX.evT=130;LX.espera=0;LX.soma=0;LX.x=p.x=LX.x;LX.y=p.y=430;LX.dir=1;p.dir=1;p.z=0;p.vz=0;p.atk=0;p.atkType=null;p.gunT=0;p.beam=0;p.moving=false;p.jeep=false;p.ride=0;
   LX.D=[.8,1,1.16][nivel]*(1+LX.n*.16)*Math.max(.62,1-LX.quedas*.12);snd('grab');mugido();pop(W/2,190,'MONTOU!','#ffcc1a',56);lxMsg('Equilibre com as setas ou o direcional, sempre para o lado contrário do tombo. Apareceu SEGURA! aperte Soco.',330)}
 /* posição do touro e do peão no pulo: j = desenho, z = altura do salto */
@@ -621,8 +649,8 @@ function touroPose(){const R=LX;let j=0,z=0,r=0,k=0;
   return{j,z,r:r*R.dir,pr:(j===1?.1:j===2?-.08:0)*R.dir-R.b*.6}}
 const TSEAT=[[205,70,457,335],[262,116,502,400],[200,168,458,451]],PSEAT=[[78,262,219,422],[125,252,284,402],[42,240,222,377]],TK=.5,PK=.4;
 function apertou(){return act.punch||act.kick||act.jump||act.power}
-function updMontaria(){const R=LX;R.t++;if(R.msgT>0)R.msgT--;const ap=apertou();act={};p.moving=false;p.hurt=0;p.en=Math.min(100,p.en+.05);salvaVidas();
-  if(R.fase==='pronto'){if(R.t===46)pop(W/2,190,'PORTEIRA!','#fff',62);if(R.t>=74){R.fase='monta';R.t=0;torcida(.2,2.4);mugido();shake=8}p.x=R.x;p.y=R.y;return}
+function updMontaria(){const R=LX;R.t++;locTick();if(R.msgT>0)R.msgT--;const ap=apertou();act={};p.moving=false;p.hurt=0;p.en=Math.min(100,p.en+.05);salvaVidas();
+  if(R.fase==='pronto'){if(R.t===14){LX.lq=(LX.lq||[]).filter(q=>!/^(vem|caiu|oito)/.test(q.k));locQ('porteira')}if(R.t===46)pop(W/2,190,'PORTEIRA!','#fff',62);if(R.t>=74){R.fase='monta';R.t=0;torcida(.2,2.4);mugido();shake=8}p.x=R.x;p.y=R.y;return}
   const D=R.D;R.P=Math.round(60-R.n*5);const u=R.t%R.P;
   if(u===Math.round(R.P*.14)||u===Math.round(R.P*.6)){R.v+=(Math.random()<.5?-1:1)*.0105*D;dust(R.x,R.y,5);passo('stomp')}
   if(u===R.P-1){shake=Math.max(shake,3);dust(R.x+R.dir*50,R.y,6)}
@@ -631,35 +659,39 @@ function updMontaria(){const R=LX;R.t++;if(R.msgT>0)R.msgT--;const ap=apertou();
   R.x=Math.max(150,Math.min(810,R.x+R.dir*(1.5+R.n*.35)));if((R.x<=150&&R.dir<0)||(R.x>=810&&R.dir>0))R.dir*=-1;R.y=430+Math.sin(R.t*.021)*26;
   // SEGURA!: aperte na hora do pulo grande
   if(R.espera>0)R.espera--;
-  if(!R.ev&&--R.evT<=0&&R.t<SEG-40)R.ev={t:46};
+  if(!R.ev&&--R.evT<=0&&R.t<SEG-40){R.ev={t:46};locQ('segura',0,1)}
   if(R.ev){R.ev.t--;if(ap&&R.espera<=0){R.ev=null;R.evT=115-R.n*12;R.v*=.2;R.b*=.7;R.est=(R.est||0)+1;score+=50;snd('grab');pop(R.x,R.y-265,'SEGUROU!','#7dff5a',34)}
     else if(R.ev.t<=0){R.ev=null;R.evT=115-R.n*12;R.v+=(R.b>=0?1:-1)*.026*D;shake=12;snd('hit');pop(R.x,R.y-265,'EITA!','#ff5a36',38)}}
   else if(ap)R.espera=16;
   R.v+=R.b*.00075*D+R.puxa*.00038*D+((keys.right?1:0)-(keys.left?1:0))*.00125;R.v*=.95;R.b+=R.v;R.soma+=Math.abs(R.b);
   p.x=R.x;p.y=R.y;p.dir=R.dir;
-  if(R.t%140===70){pop((VL+VR)/2,262,LOCUTOR[(R.t/140|0)+R.n*2+R.quedas&3],'#fff',26);torcida(.09,1.6)}
+  if(R.t%140===70){const li=(R.t/140|0)+R.n*2+R.quedas&3;pop((VL+VR)/2,262,LOCUTOR[li],'#fff',26);locQ(LOC_K[li],0,1);torcida(.09,1.6)}
   if(Math.abs(R.b)>=1)return caiu();
   if(R.t>=SEG)venceuTouro()}
 function desce(){const R=LX;R.monta=false;R.b=0;p.x=Math.max(70,Math.min(890,R.x-R.dir*70));p.y=Math.min(BOT,R.y+14);p.inv=70;R.dir=R.x>480?1:-1;R.t=0;R.andando=true}
-function caiu(){const R=LX,d=R.b>0?1:-1;R.quedas++;R.fase='queda';desce();p.z=85;p.vz=5;p.hurt=34;p.vx=d*6;p.hp=Math.max(10,p.hp-8);shake=14;snd('ouch');torcida(.12,1.4);pop(W/2,200,'CAIU!','#ff5a36',60);lxMsg('Peão de verdade levanta e tenta de novo! O salva-vidas já está cuidando do touro.',280)}
+function caiu(){const R=LX,d=R.b>0?1:-1;R.quedas++;R.fase='queda';desce();p.z=85;p.vz=5;p.hurt=34;p.vx=d*6;p.hp=Math.max(10,p.hp-8);shake=14;snd('ouch');torcida(.12,1.4);pop(W/2,200,'CAIU!','#ff5a36',60);LX.lq=[];locQ('caiu');lxMsg('Peão de verdade levanta e tenta de novo! O salva-vidas já está cuidando do touro.',280)}
 function venceuTouro(){const R=LX,m=R.soma/SEG,nt=Math.min(98,72+R.n*4+Math.round((1-m)*32)/2+Math.min(6,(R.est||0)*1.5));R.notas.push(nt);R.est=0;R.left--;R.n++;R.quedas=0;R.fase='sai';desce();score+=Math.round(nt*10);dropGem(p.x+40,p.y,3,1);flashW=10;snd('win');torcida(.28,3.4);
-  pop(W/2,190,'8 SEGUNDOS!','#ffcc1a',68);pop(W/2,240,'NOTA '+nt.toFixed(1).replace('.',','),'#fff',44);for(let k=0;k<3;k++)spark(R.x+(k-1)*60,R.y-200,'#ffcc1a');
-  if(R.left<=0){R.fase='fim';lxMsg('Campeão do rodeio! Palmas para o peão, para o touro e para a nossa festa!',420);pop(W/2,130,'CAMPEÃO DA EXPOCORÔ!','#ffcc1a',58)}}
+  pop(W/2,190,'8 SEGUNDOS!','#ffcc1a',68);LX.lq=[];locQ('oito');pop(W/2,240,'NOTA '+nt.toFixed(1).replace('.',','),'#fff',44);for(let k=0;k<3;k++)spark(R.x+(k-1)*60,R.y-200,'#ffcc1a');
+  if(R.left<=0){R.fase='laco0';R.t=0;R.laco={n:0,tot:3,bz:null,thr:null,t:0};lxMsg('Três touros vencidos! Agora é a prova do laço: chegue perto do bezerro e aperte Soco para jogar o laço.',460);pop(W/2,130,'PROVA DO LAÇO!','#ffcc1a',58);locQ('laco',150)}}
 function salvaVidas(){for(const w of LX.walkers){const q=LX.fase==='queda'&&LX.t<100,tx=q?LX.x-LX.dir*60:w.hx+Math.sin((LX.t+w.ph)*.02)*26,dx=tx-w.x;w.moving=Math.abs(dx)>3;w.x+=Math.sign(dx)*Math.min(q?4.4:1.2,Math.abs(dx));w.walk+=w.moving?(q?.34:.16):0;w.dir=LX.x>w.x?1:-1;w.y=TOP+20}}
-function updRodeio(){const R=LX;R.t++;if(R.msgT>0)R.msgT--;
+function updRodeio(){const R=LX;R.t++;locTick();if(R.msgT>0)R.msgT--;
   if(R.fase==='portal'){if(p.x>822)entraArena();return}
   salvaVidas();
   if(R.fogo>0){R.fogo--;if(R.fogo%2===0)for(let k=0;k<3;k++){const x=40+Math.random()*880;fx.push({x,y:TOP+6,vx:(Math.random()-.5)*1.2,vy:-2.4-Math.random()*3,life:26,col:k?'rgba(255,150,30,.85)':'rgba(255,225,110,.9)',size:7+Math.random()*7,ng:true})}}
   if(R.fase==='entra'){R.andando=R.x>600;if(R.andando){R.x-=4.6;if(R.t%10===0)dust(R.x,R.y,2)}
     else if(Math.abs(p.x-R.x)<62&&Math.abs(p.y-R.y)<34&&p.hurt<=0&&p.z===0)montar()}
   else if(R.fase==='queda'||R.fase==='sai'){R.x+=R.dir*5.4;if(R.t%10===0)dust(R.x,R.y,2);if(R.t>(R.fase==='queda'?105:150))touroEntra()}
+  else if(R.fase==='laco0'){R.x+=R.dir*5.4;if(R.t%10===0)dust(R.x,R.y,2);if(R.t>110){R.fase='laco';R.t=0}}
+  else if(R.fase==='laco')updLaco();
   else if(R.fase==='fim'){R.x+=R.dir*5;R.fin++;p.hang=R.fin>30&&!p.moving&&R.fin<260;if(p.hang)p.y+=(Math.max(p.y,TOP+95)-p.y)*.12;if(R.fin%16===0&&R.fin<230){const x=120+Math.random()*720,y=70+Math.random()*130,cl=['#ffcc1a','#ff5a7a','#7fe7ff','#7dff5a'][R.fin/16&3];for(let k=0;k<22;k++){const a=k/22*6.283,s=3+Math.random()*3;fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:34,col:cl,size:4,ng:true})}if(R.fin%48===0)snd('hit')}if(R.fin===60)torcida(.2,3)}}
 const RIMG={};function rimg(n){if(!RIMG[n]){RIMG[n]=new Image();RIMG[n].src='rodeio/'+n+'.webp'}return RIMG[n]}
-function drawTouro2D(){const q=touroPose(),a=TSEAT[q.j],d=LX.dir,im=rimg('touro'+q.j);c.save();c.translate(LX.x,LX.y-q.z);c.save();c.rotate(-q.r);c.scale(d*TK,TK);if(im.complete&&im.width)c.drawImage(im,-a[0],-a[3]);c.restore();
+function drawTouro2D(){const q=touroPose(),a=TSEAT[q.j],d=LX.dir,im=rimg('touro_'+TOUROS[touroIdx()].r+q.j);c.save();c.translate(LX.x,LX.y-q.z);c.save();c.rotate(-q.r);c.scale(d*TK,TK);if(im.complete&&im.width)c.drawImage(im,-a[0],-a[3]);c.restore();
   if(LX.monta){const s=PSEAT[q.j],i2=rimg((d<0?'e_':'')+'peao'+q.j);c.translate(0,-(a[3]-a[1])*TK);c.rotate(-q.pr);c.scale(PK,PK);if(i2.complete&&i2.width)c.drawImage(i2,d>0?-s[0]:s[0]-s[2],-s[1])}c.restore()}
 function drawRodeio(){const R=LX,m=(VL+VR)/2;
   if(R.fase==='portal'){const yy=250+Math.sin(frame*.16)*8;outlined('RODEIO',850,yy-34,30,'#ffcc1a','center');c.fillStyle='#ffcc1a';c.strokeStyle='#111';c.lineWidth=4;c.beginPath();c.moveTo(826,yy-22);c.lineTo(874,yy-22);c.lineTo(850,yy+12);c.closePath();c.fill();c.stroke();if((frame>>4)%2)outlined('VÁ PARA O RODEIO ➜',VR-30,300,30,'#fff','right');return}
-  outlined('TOUROS '+(R.total-R.left)+'/'+R.total,m,132,26,'#7fe7ff','center');
+  if(R.laco&&R.fase!=='fim')outlined('LAÇO '+R.laco.n+'/'+R.laco.tot,m,132,26,'#7fe7ff','center');else outlined('TOUROS '+(R.total-R.left)+'/'+R.total,m,132,26,'#7fe7ff','center');
+  if(R.laco&&(R.fase==='laco'||R.fase==='laco0'))drawLaco();
+  if(R.fase==='entra'||R.fase==='pronto'){const u=(frame%50)/22;if(u<1)for(const sd of[0,1]){const nx=R.x+R.dir*(110+u*30+sd*6),ny=R.y-100+u*8+sd*8;c.fillStyle='rgba(240,240,240,'+(.75*(1-u))+')';c.beginPath();c.arc(nx,ny,5+u*11-sd*2,0,7);c.fill()}}
   if(R.fase==='entra'&&!R.andando)outlined('MONTE AQUI!',R.x+10,R.y-185+Math.sin(frame*.25)*4,26,'#ffcc1a','center');
   if(R.monta){const s=Math.max(0,(SEG-(R.fase==='monta'?R.t:0))/60),x0=m-160,y0=158;
     c.fillStyle='#111';c.fillRect(x0-4,y0-4,328,26);const g=c.createLinearGradient(x0,0,x0+320,0);for(const[k,q]of[[0,'#e02418'],[.22,'#ffb01a'],[.4,'#38d26b'],[.6,'#38d26b'],[.78,'#ffb01a'],[1,'#e02418']])g.addColorStop(k,q);c.fillStyle=g;c.fillRect(x0,y0,320,18);
@@ -1217,7 +1249,7 @@ function levelDone(){
     finEnd=()=>showOv('ASFALTO JÁ!',heroName()+' derrubou o helicóptero do Barão do Buraco, devolveu o dinheiro do asfalto e todas as rodovias ficaram asfaltadas! Pontos: '+score+'. Diamantes guardados: '+dia+'. Eu ❤ Coromandel!',[{l:'Jogar de novo',f:()=>startLevel(0)}]);
   }else{mode='clear';
     setTimeout(()=>{if(R3&&R3.prep)R3.prep(L+1)},350);
-    showOv('Fase '+(L+1)+' concluída!',(LEVELS[L].expo?'Três touros, 8 segundos em cada um: o Marcão é campeão do rodeio da Expocorô! ':'')+(LEVELS[L].dengue?'Sem água parada, sem mosquito da dengue! ':'')+(LX&&LX.edu?LX.fim:LEVELS[L].limpa?(LX&&LX.kind==='garimpo'?'Você achou diamante e ouro no rio e o Diamantão na caverna do Douradinho! Coromandel é a terra do diamante. ':LX&&LX.kind==='cavalo'?'Os cavalos estão seguros no curral e as ruas sem perigo! ':LX&&LX.kind==='corrego'?'O Córrego da Biloca ficou limpinho e os bichos voltaram para casa! ':LX&&LX.kind==='transito'?'Todo mundo aprendeu: faixa, sinal verde e vaga certa! ':LX&&LX.kind==='cinema'?'O Cine União foi salvo e a cidade ganhou de volta a sua história! ':(LX&&LX.goia?'O Parque do Goiá ficou limpinho e as capivaras agradecem! ':'A praça da Igreja ficou limpinha! ')+'Lixo no lugar certo vira reciclagem. '):'')+'Muito bem, '+heroName()+'! Próxima fase: '+LEVELS[L+1].name+'. Pontos: '+score+'. Diamantes guardados: '+dia+'.',[{l:'Próxima fase',f:()=>startLevel(L+1)}]);
+    showOv('Fase '+(L+1)+' concluída!',(LEVELS[L].expo?'Três touros bravos, 8 segundos em cada um, e a prova do laço: o Marcão é campeão do rodeio da Expocorô! ':'')+(LEVELS[L].dengue?'Sem água parada, sem mosquito da dengue! ':'')+(LX&&LX.edu?LX.fim:LEVELS[L].limpa?(LX&&LX.kind==='garimpo'?'Você achou diamante e ouro no rio e o Diamantão na caverna do Douradinho! Coromandel é a terra do diamante. ':LX&&LX.kind==='cavalo'?'Os cavalos estão seguros no curral e as ruas sem perigo! ':LX&&LX.kind==='corrego'?'O Córrego da Biloca ficou limpinho e os bichos voltaram para casa! ':LX&&LX.kind==='transito'?'Todo mundo aprendeu: faixa, sinal verde e vaga certa! ':LX&&LX.kind==='cinema'?'O Cine União foi salvo e a cidade ganhou de volta a sua história! ':(LX&&LX.goia?'O Parque do Goiá ficou limpinho e as capivaras agradecem! ':'A praça da Igreja ficou limpinha! ')+'Lixo no lugar certo vira reciclagem. '):'')+'Muito bem, '+heroName()+'! Próxima fase: '+LEVELS[L+1].name+'. Pontos: '+score+'. Diamantes guardados: '+dia+'.',[{l:'Próxima fase',f:()=>startLevel(L+1)}]);
   }
 }
 function gameOver(){
@@ -2811,7 +2843,7 @@ function make3D(){
   const FTX={};function ftex(n){if(!FTX[n]){const t=new T3.TextureLoader().load('filhas2/'+n+'.webp');t.encoding=T3.LinearEncoding;t.anisotropy=AN;FTX[n]=t}return FTX[n]}
   const FW={alice:[271,297,274,272,296],luisa:[278,298,284,283,298,298],kenia:[138,165,143,142,206],keniaa:[103,147,137,141,165]},FH={alice:[303,303,301,299,287],luisa:[302,303,301,301,293,303],kenia:[323,323,321,319,307],keniaa:[299,299,297,296,281]};for(const n in FW)for(let k=0;k<FW[n].length;k++)ftex(n+k);
   // touro e peão da Expocorô
-  const ROT={};function carregaRodeio(){if(ROT.touro0)return;for(const n of['touro0','touro1','touro2','peao0','peao1','peao2','e_peao0','e_peao1','e_peao2']){const t=new T3.TextureLoader().load('rodeio/'+n+'.webp');t.encoding=T3.LinearEncoding;t.anisotropy=AN;ROT[n]=t}}
+  const ROT={};function carregaRodeio(){if(ROT.touro0)return;for(const n of['touro0','touro1','touro2',...['nelore','preto','barao'].flatMap(r=>[0,1,2].map(j=>'touro_'+r+j)),'peao0','peao1','peao2','e_peao0','e_peao1','e_peao2']){const t=new T3.TextureLoader().load('rodeio/'+n+'.webp');t.encoding=T3.LinearEncoding;t.anisotropy=AN;ROT[n]=t}}
   function mkTouro(){carregaRodeio();const g=new T3.Group(),b=new T3.Group(),tp=new T3.Group(),pp=new T3.Group();b.rotation.x=-TH;g.add(b);b.add(tp);b.add(pp);
     const pl=()=>new T3.Mesh(geo('plTouro',()=>new T3.PlaneGeometry(1,1).translate(0,.5,0)),new T3.MeshBasicMaterial({map:ROT.touro0,transparent:true,alphaTest:.12})),t=pl(),pe=pl();tp.add(t);pp.add(pe);
     const sh=new T3.Mesh(geo('blob',()=>new T3.CircleGeometry(1,24)),new T3.MeshBasicMaterial({color:0,transparent:true,opacity:.38,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.scale.set(96,26,1);g.add(sh);g.userData={t,tp,p:pe,pp,sh};return g}
@@ -3003,8 +3035,8 @@ function make3D(){
     else if(party.asph)party.asph.visible=false;
     if(LX)for(const c of LX.capis){const m=pool('capi',mkCapi),[X,Y,Z]=W3(c.x,c.y,0);m.position.set(X,Y,Z);m.rotation.y=c.dir>0?-.35:Math.PI+.35;const b=c.moving?Math.abs(Math.sin(c.walk*2))*2:Math.sin(frame*.05+c.t)*.6;m.userData.body.position.y=b;m.userData.head.rotation.z=c.moving?0:Math.sin(frame*.03+c.x)*.12;m.userData.legs.forEach((l,i)=>l.rotation.z=c.moving?Math.sin(c.walk*2+(i%2?Math.PI:0))*.5:0)}
     for(const q of filhasVisiveis()){const id=fid(q),m=pool('filha',()=>{const b=bill(ftex('alice0'),1,1);b.material.alphaTest=.2;return b}),[X,Y,Z]=W3(q.x,q.y,q.z);const ps=Math.min(q.pose,FW[id].length-1);m.material.map=ftex(id+ps);m.scale.set(FW[id][ps]*q.f.k*q.dir,FH[id][ps]*q.f.k,1);m.position.set(X,Y,Z);m.rotation.z=q.moving?Math.sin(q.walk*1.9)*.05:0}
-    if(LX&&LX.kind==='rodeio'&&LX.fase!=='portal'){const g=pool('touro',mkTouro),u=g.userData,q=touroPose(),a=TSEAT[q.j],d=LX.dir,[X,Y,Z]=W3(LX.x,LX.y,q.z),cor=TOUROS[Math.min(2,LX.n-(LX.fase==='sai'||LX.fase==='fim'?1:0))].c;g.position.set(X,Y,Z);u.sh.position.y=.6-Y;
-      u.t.material.map=ROT['touro'+q.j];u.t.material.color.setRGB(cor[0],cor[1],cor[2]);u.t.scale.set(a[2]*TK*d,a[3]*TK,1);u.t.position.set((a[2]/2-a[0])*TK*d,0,0);u.tp.rotation.z=q.r;
+    if(LX&&LX.kind==='rodeio'&&LX.fase!=='portal'){const g=pool('touro',mkTouro),u=g.userData,q=touroPose(),a=TSEAT[q.j],d=LX.dir,[X,Y,Z]=W3(LX.x,LX.y,q.z),TR=TOUROS[touroIdx()],cor=TR.c;g.position.set(X,Y,Z);u.sh.position.y=.6-Y;
+      u.t.material.map=ROT['touro_'+TR.r+q.j]||ROT['touro'+q.j];u.t.material.color.setRGB(cor[0],cor[1],cor[2]);u.t.scale.set(a[2]*TK*d,a[3]*TK,1);u.t.position.set((a[2]/2-a[0])*TK*d,0,0);u.tp.rotation.z=q.r;
       u.pp.visible=LX.monta;if(LX.monta){const s=PSEAT[q.j];u.pp.position.set(0,(a[3]-a[1])*TK,2);u.pp.rotation.z=q.pr;u.p.material.map=ROT[(d<0?'e_':'')+'peao'+q.j];u.p.scale.set(s[2]*PK,s[3]*PK,1);u.p.position.set((s[2]/2-s[0])*PK*d,(s[1]-s[3])*PK,0)}}
     if(LX&&LX.edu)for(const o of eduObjs()){const m=pool('ed_'+o.k,()=>bill(eduTex(o.k),1,1)),[X,Y,Z]=W3(o.x,o.y,o.z);m.position.set(X,Y,Z+(o.z>40?3:0));m.renderOrder=o.atras?-1:0;m.material.depthWrite=!o.atras;m.scale.set(o.fl?-o.w:o.w,o.h,1);m.castShadow=!/^(fogo|cova|marca|cinza|nasc)/.test(o.k)}
     if(LX&&LX.horses){const all=[LX.sela].concat(LX.horses);for(const h of all){const m=pool('cav'+h.col,()=>bill(lxTex('cav'+h.col),190,150)),[X,Y,Z]=W3(h.x,h.y,(h.moving?Math.abs(Math.sin(h.walk))*6:0));m.position.set(X,Y,Z+(h===LX.sela&&LX.mounted?3:0));m.scale.x=h.dir>0?1:-1;m.rotation.z=h.moving?Math.sin(h.walk)*.04:0}}
