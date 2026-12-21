@@ -195,7 +195,7 @@ const LEVELS=[
  {name:'LMG-738: Coromandel a Santa Rosa',tip:'Chuva e barro! Os capangas fecharam a estrada.',sign:['LMG-738','Coromandel ← → Santa Rosa'],sky:['#1f2b40','#3d5170'],far:'#2b3a52',bld:'#18222f',win:'#ffd36b',ground:['#7a5230','#4a2f18'],rain:1,hills:1,waves:[['t','t'],['t','t','n'],['t','n','t','t']]},
  {name:'Parque do Goiá',tip:'Tem gente jogando lixo no chão! Recolha tudo e encha as lixeiras.',limpa:2,bgImg:'cenarios/fase-goia.jpg',city:1,sky:['#3f8fd0','#bfe6f7'],far:'#7aa26a',bld:'#4a5a6a',win:'#ffe28a',ground:['#d8b48a','#9a7a5a'],waves:[['lixo']]},
  {name:'Escolinha das letras',edu:'letras',patio:1,bgImg:'cenarios/fase-escola.jpg',tip:'Pise nas letras na ordem certa e escreva a palavra!',limpa:9,hills:1,bld:'#4a5a6a',win:'#ffe28a',sky:['#2a80cc','#e4f5fb'],far:'#7aa26a',ground:['#c8986a','#8c5f3a'],sun:'#fff7d6',waves:[['lixo']]},
- {name:'Selva do cipó',tip:'Pule de cipó em cipó. Não caia na boca do jacaré!',type:'vine'},
+ {name:'Selva do cipó',tip:'Pule de cipó em cipó, pegue os diamantes e desvie das bananas dos macacos. Cuidado com o jacaré que pula!',type:'vine'},
  {name:'Escola de trânsito',tip:'Ensine o povo: faixa de pedestre, sinal verde e vaga certa!',limpa:3,bgImg:'cenarios/fase-transito.jpg',city:1,sky:['#3f8fd0','#bfe6f7'],far:'#7aa26a',bld:'#4a5a6a',win:'#ffe28a',ground:['#55555c','#2c2c31'],waves:[['lixo']]},
  {name:'Cavalos soltos no bairro',tip:'Tem cavalo solto na rua! Monte no cavalo e leve todos para o curral.',limpa:6,bgImg:'cenarios/fase-cavalos.jpg',city:1,sky:['#3f8fd0','#bfe6f7'],far:'#7aa26a',bld:'#4a5a6a',win:'#ffe28a',ground:['#c4a06e','#8a6a44'],waves:[['lixo']]},
  {name:'BR-352: estrada de terra',tip:'O ônibus da Santa Rosa atolou na terra!',sign:['BR-352','Estrada de terra: asfalto já!'],sky:['#f08a4b','#ffd98a'],far:'#c96f52',bld:'#6b3a2a',win:'#ffe28a',ground:['#c99a5b','#8a6232'],sun:'#fff1b8',holes:1,hills:1,dust:1,waves:[['t','c'],['bus'],['c','t','c'],['b']]},
@@ -231,7 +231,8 @@ const WORDS=['POW!','BAM!','TUM!','PÁ!','CRÁ!','ZAP!'];
 const VINE_Y=400,WATER=432,HANG=139;
 const VS=[
  {sn:[1,2],p:[[0,150],[400,530],[760,960]],v:[{x:275,ay:-10,len:220,A:.7,per:150},{x:645,ay:-10,len:215,A:.7,per:145}]},
- {sn:[2,3],p:[[0,120],[330,390],[600,700],[860,960]],v:[{x:225,ay:-10,len:205,A:.72,per:135},{x:495,ay:60,len:140,A:.8,per:95},{x:780,ay:20,len:180,A:.75,per:115}]}
+ {sn:[2,3],p:[[0,120],[330,390],[600,700],[860,960]],v:[{x:225,ay:-10,len:205,A:.72,per:135},{x:495,ay:60,len:140,A:.8,per:95},{x:780,ay:20,len:180,A:.75,per:115}]},
+ {sn:[2,3],p:[[0,110],[320,400],[620,720],[870,960]],v:[{x:215,ay:-10,len:210,A:.74,per:125},{x:510,ay:-10,len:205,A:.76,per:120,frag:1},{x:795,ay:10,len:190,A:.76,per:112}]}
 ];
 
 let hitStop=0,rings=[],mode='menu',L=0,wave=-1,p,en=[],fx=[],txt=[],shots=[],shake=0,score=0,waveDelay=0,frame=0,flashW=0,save={unlocked:0,best:0};
@@ -1152,7 +1153,10 @@ function gameOver(){
 /* ---------- selva do cipó ---------- */
 function vineScreen(s){
   V.s=s;V.t=0;V.last=0;wave=s;
-  V.sn=[];
+  V.sn=[];V.bn=[];V.cj=[];V.brk=VS[s].v.map(()=>({h:0,g:0}));
+  VS[s].p.forEach((P,i)=>{if(i>0&&i<VS[s].p.length-1&&P[1]-P[0]>=90&&V.sn.length<1+nivel)V.sn.push({pi:i,x:(P[0]+P[1])/2,y:VINE_Y-4,dir:1,alive:true,vx:0,vy:0})});
+  V.mk=[VS[s].v[0],VS[s].v[VS[s].v.length-1]].map((v,k)=>({x:v.x+(k?55:-55),y:62,t:90+k*80,arm:0}));
+  V.it=VS[s].v.map((v,i)=>{const th=v.A*.75*(i%2?-1:1);return{x:v.x+v.len*Math.sin(th),y:v.ay+v.len*Math.cos(th)+HANG-85,k:i===1||(VS[s].v.length<3&&i===0)?'dia':['🍊','🥭','🍌'][(i+s)%3],got:false}});
   const pl=VS[s].p[0];p.x=pl[0]+60;p.y=VINE_Y;p.vx=p.vy=0;p.air=false;p.vine=-1;p.dir=1;
   if(s===0)pop(W/2,300,'Aperte PULO na hora certa!','#fff',30);
 }
@@ -1168,6 +1172,7 @@ function updateVine(){
     else{s.x+=s.vx;s.y+=s.vy;s.vy+=.5}
   }
   V.sn=V.sn.filter(s=>s.y<H+40);
+  if(vineExtra(S))return;
   if(p.inv>0)p.inv--;
   p.blink=p.inv>0&&(p.inv>>2)%2===0;
   if(p.grace>0)p.grace--;
@@ -1184,7 +1189,7 @@ function updateVine(){
   }else if(p.air){
     const py=p.y;p.vy+=.6;p.x+=p.vx;p.y+=p.vy;
     S.v.forEach((v,i)=>{
-      if(p.vine>=0||i===p.lastVine)return;
+      if(p.vine>=0||i===p.lastVine||(V.brk&&V.brk[i]&&V.brk[i].g>0))return;
       const a=vineAt(v,V.t),hx=p.x-v.x,hy=p.y-HANG-v.ay,along=hx*a.ux+hy*a.uy,perp=Math.abs(hx*a.uy-hy*a.ux);
       if(along>36&&along<v.len+30&&perp<38){p.vine=i;p.vl=Math.min(v.len,Math.max(70,along));p.air=false;p.hang=true;snd('grab');pop(p.x,p.y-170,'AGARROU!','#fff',24)}
     });
@@ -1208,16 +1213,58 @@ function updateVine(){
   p.noShadow=p.air||p.vine>=0;
   if(!p.air&&p.vine<0&&V.last===S.p.length-1&&p.x>W-40){
     score+=500;
-    if(V.s<VS.length-1){vineScreen(V.s+1);pop(W/2,200,'TRECHO 2','#fff',48)}else levelClear();
+    if(V.s<VS.length-1){vineScreen(V.s+1);pop(W/2,200,'TRECHO '+(V.s+1),'#fff',48)}else levelClear();
   }
   act={};
+}
+function crocJY(j){return j&&j.ph===2?Math.sin(Math.min(1,j.t/44)*Math.PI)*150:0}
+function crocPos(S,i){const gx0=S.p[i][1],gx1=S.p[i+1][0],j=V.cj&&V.cj[i];let cx=(gx0+gx1)/2+Math.sin(V.t*.02+i)*((gx1-gx0)/2-60),open=Math.max(0,Math.sin(V.t*.07+i*2))*.6,dir=Math.cos(V.t*.02+i)>0?1:-1,jy=0;
+  if(j&&j.ph){cx=j.cx;jy=crocJY(j);open=j.ph===2?.8:.3}return{cx,open,dir,jy}}
+function vineHurt(d,msg,col){if(p.inv>0)return false;p.hp-=Math.round(d*DIF[nivel].dmg);p.inv=60;shake=8;snd('ouch');pop(p.x,p.y-170,msg,col||'#ffcc1a',30);if(p.hp<=0){p.hp=0;mode='dying';setTimeout(gameOver,600);return true}return false}
+function vineExtra(S){
+  if(!V.mk)return false;
+  // macacos jogando banana
+  for(const m of V.mk){m.arm=Math.max(0,m.arm-1);if(--m.t<=0){m.t=(Math.max(110,190-nivel*35)+Math.random()*70)|0;m.arm=18;
+    const tx=p.x+(p.vx||0)*14+(Math.random()-.5)*90,dy=Math.max(40,p.y-90-(m.y+10)),tt=(3+Math.sqrt(9+.5*dy))/.25;V.bn.push({x:m.x,y:m.y+10,vx:(tx-m.x)/tt,vy:-3,r:0});
+    if(!V.avisoMk){V.avisoMk=1;pop(W/2,150,'Macaco jogando banana! Desvia!','#ffe14d',28)}}}
+  for(const b of V.bn){b.x+=b.vx;b.y+=b.vy;b.vy+=.25;b.r+=.25;
+    if(!b.dead&&Math.abs(b.x-p.x)<30&&b.y>p.y-150&&b.y<p.y-10){b.dead=1;spark(b.x,b.y,'#ffe14d');if(vineHurt(8,'BANANADA!'))return true}
+    if(b.y>WATER||(b.y>VINE_Y&&platAt(b.x)>=0))b.dead=1}
+  V.bn=V.bn.filter(b=>!b.dead);
+  // diamantes e frutas no caminho do cipó
+  for(const it of V.it)if(!it.got&&Math.hypot(it.x-p.x,it.y-(p.y-85))<48){it.got=1;
+    if(it.k==='dia'){dia++;score+=200;sting('diamante');pop(it.x,it.y-40,'+1 DIAMANTE','#7fe7ff',26);try{localStorage.setItem('marcao-diamantes',dia)}catch(e){}}
+    else{score+=100;p.hp=Math.min(p.max,p.hp+10);snd('grab');pop(it.x,it.y-40,'+10 VIDA','#7dff6a',24)}}
+  // jacaré que pula da água
+  for(let i=0;i<S.p.length-1;i++){const j=V.cj[i]||(V.cj[i]={ph:0,t:100+i*50,x:0,cx:0}),g0=S.p[i][1],g1=S.p[i+1][0];
+    if(j.ph===0){j.cx=crocPos(S,i).cx;if(--j.t<=0&&p.x>g0-20&&p.x<g1+20&&(p.air||p.vine>=0)&&Math.random()<.03+nivel*.015){j.ph=1;j.t=42;j.x=Math.max(g0+40,Math.min(g1-40,p.x+(p.vx||0)*10))}}
+    else{j.cx+=(j.x-j.cx)*.15;
+      if(j.ph===1){if(--j.t<=0){j.ph=2;j.t=0;snd('splash');spark(j.x,WATER,'#9fe3ea')}}
+      else{j.t++;if(j.t>=44){j.ph=0;j.t=150-nivel*30;spark(j.x,WATER,'#9fe3ea')}
+        else if(Math.abs(p.x-j.cx)<55&&p.y>WATER-crocJY(j)-10&&(p.air||p.vine>=0)){if(vineHurt(15,'NHAC!','#ff3b1f'))return true}}}}
+  // cipó fraco que arrebenta
+  for(let i=0;i<S.v.length;i++){const v=S.v[i],b=V.brk[i];if(b.g>0){b.g--;continue}if(!v.frag)continue;
+    if(p.vine===i){b.h++;if(b.h===35)pop(p.x,p.y-200,'Cipó fraco! Solta logo!','#ffcc1a',24);
+      if(b.h>=85){b.h=0;b.g=200;const a=vineAt(v,V.t);p.vx=p.vl*a.uy*a.om;p.vy=-p.vl*a.ux*a.om;p.vine=-1;p.air=true;p.vineHang=false;p.goodRel=false;p.lastVine=i;p.hang=false;p.tilt=0;snd('ouch');shake=6;pop(p.x,p.y-190,'CIPÓ ARREBENTOU!','#ff7a3b',30)}}
+    else b.h=Math.max(0,b.h-1)}
+  return false;
+}
+function emo(t,x,y,sz,rot){c.save();c.translate(x,y);if(rot)c.rotate(rot);c.font=sz+'px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText(t,0,0);c.restore()}
+function drawVineExtra(){if(!V.mk)return;const S=VS[V.s];
+  for(const m of V.mk){c.fillStyle='#4a2c12';c.fillRect(m.x-42,m.y+20,84,9);c.fillStyle='#3aa34a';c.beginPath();c.ellipse(m.x-36,m.y+18,18,8,0,0,7);c.ellipse(m.x+36,m.y+18,18,8,0,0,7);c.fill();
+    emo('🐒',m.x,m.y-2+(m.arm?-6:Math.sin(V.t*.1+m.x)*2),46,m.arm?(p.x<m.x?-.35:.35):0)}
+  for(const b of V.bn)emo('🍌',b.x,b.y,26,b.r);
+  for(const it of V.it)if(!it.got){const y=it.y+Math.sin(V.t*.08+it.x)*5;
+    if(it.k==='dia'){c.globalAlpha=.3+.2*Math.sin(V.t*.15);c.fillStyle='#bff4ff';c.beginPath();c.arc(it.x,y,22,0,7);c.fill();c.globalAlpha=1;drawGem(it.x,y,13,V.t*.06)}else emo(it.k,it.x,y,30)}
+  for(let i=0;i<S.p.length-1;i++){const j=V.cj&&V.cj[i];if(j&&j.ph===1){c.strokeStyle='rgba(225,250,255,.9)';c.lineWidth=2;for(let k=0;k<3;k++){c.beginPath();c.arc(j.cx+Math.sin(V.t*.3+k*2)*20,WATER+6-((V.t*2+k*9)%18),3+k,0,7);c.stroke()}if((V.t>>3)%2)outlined('!',j.cx,WATER-30,40,'#ff3b1f','center')}}
+  S.v.forEach((v,i)=>{const b=V.brk&&V.brk[i];if(v.frag&&b&&b.g<=0&&p.vine!==i&&(V.t>>5)%2){const a=vineAt(v,V.t);outlined('cipó fraco',v.x+v.len*.55*a.ux,v.ay+v.len*.55*a.uy,18,'#ffcc1a','center')}});
 }
 function drawVine(){
   const S=VS[V.s];
   // jacarés
   for(let i=0;i<S.p.length-1;i++){
-    const gx0=S.p[i][1],gx1=S.p[i+1][0],cx=(gx0+gx1)/2+Math.sin(V.t*.02+i)*((gx1-gx0)/2-60),open=Math.max(0,Math.sin(V.t*.07+i*2))*.6,dir=Math.cos(V.t*.02+i)>0?1:-1;
-    c.save();c.translate(cx,WATER+12);c.scale(dir,1);
+    const {cx,open,dir,jy}=crocPos(S,i);
+    c.save();c.translate(cx,WATER+12-jy);c.scale(dir,1);
     c.fillStyle='#2f6b2a';c.beginPath();c.ellipse(-20,0,46,11,0,0,7);c.fill();
     for(let k=-50;k<10;k+=12){c.beginPath();c.moveTo(k,-8);c.lineTo(k+6,-16);c.lineTo(k+12,-8);c.fill()}
     c.save();c.translate(20,-2);c.rotate(-open);c.fillStyle='#3d8a35';c.fillRect(0,-8,46,9);c.fillStyle='#fff';for(let k=6;k<44;k+=8){c.beginPath();c.moveTo(k,1);c.lineTo(k+3,6);c.lineTo(k+6,1);c.fill()}c.restore();
@@ -1239,10 +1286,10 @@ function drawVine(){
   // placa de chegada
   const last=S.p[S.p.length-1];c.fillStyle='#7a4a1e';c.fillRect(last[1]-50,VINE_Y-80,8,80);c.fillStyle='#ffcc1a';c.fillRect(last[1]-90,VINE_Y-84,80,30);c.fillStyle='#111';c.font='20px '+FONT;c.textAlign='center';c.fillText(V.s<VS.length-1?'SIGA ➜':'SAÍDA',last[1]-50,VINE_Y-62);
   // cipós
-  S.v.forEach(v=>{
+  S.v.forEach((v,i)=>{if(V.brk&&V.brk[i]&&V.brk[i].g>0)return;
     const a=vineAt(v,V.t),ex=v.x+v.len*a.ux,ey=v.ay+v.len*a.uy;
     c.fillStyle='#4a2c12';c.fillRect(v.x-40,Math.max(0,v.ay)-8,80,12);
-    c.strokeStyle='#6b4a1a';c.lineWidth=5;c.beginPath();c.moveTo(v.x,v.ay);c.lineTo(ex,ey);c.stroke();
+    c.strokeStyle=v.frag?'#c49a5a':'#6b4a1a';c.lineWidth=5;c.beginPath();c.moveTo(v.x,v.ay);c.lineTo(ex,ey);c.stroke();
     c.fillStyle='#3aa34a';for(let k=.25;k<1;k+=.25){const lx=v.x+v.len*k*a.ux,ly=v.ay+v.len*k*a.uy;c.beginPath();c.ellipse(lx+6,ly,8,4,.5,0,7);c.fill()}
   });
 }
@@ -1717,7 +1764,7 @@ function draw(){
   if(shake>0){c.translate((Math.random()-.5)*shake*2,(Math.random()-.5)*shake*2);shake*=.85;if(shake<.4)shake=0}
   if(u3){c.clearRect(-60,-60,W+120,H+120);R3.render(sh0)}else c.drawImage(BG[L],0,0);
   if(!vine&&!u3)for(const cl of clouds){c.globalAlpha=LEVELS[L].moon||LEVELS[L].rain?.35:.75;c.drawImage(CLOUD,cl.x,cl.y+(cl.k*30),CLOUD.width*cl.w,CLOUD.height*cl.w);c.globalAlpha=1}
-  if(vine&&mode!=='menu'){if(!u3){drawVine();fig(p,HERO)}if(p.vine>=0&&p.goodRel)outlined('SOLTA! (Pulo)',p.x,p.y-175,26,'#ffcc1a','center')}
+  if(vine&&mode!=='menu'){if(!u3){drawVine();fig(p,HERO)}drawVineExtra();if(p.vine>=0&&p.goodRel)outlined('SOLTA! (Pulo)',p.x,p.y-175,26,'#ffcc1a','center')}
   else{
     if(mode==='party'||(asfOk>0&&!LEVELS[L].type)){
       const edge=W*asfOk;
@@ -2762,7 +2809,7 @@ function make3D(){
     // cipós
     const vines=S.v.map(v=>{const pg=new T3.Group(),vg=new T3.Group(),[X,Y]=WV(v.x,v.ay);pg.position.set(X,Y,0);pg.scale.set(1,1/CS,1);pg.add(vg);g.add(pg);
       part(g,box(90,12,40),'#4a2c12',{p:[X,Y+6,0]});
-      const len=v.len;part(vg,cyl(2.6,2.6,len,8),'#6b4a1a',{p:[0,-len/2,0]});
+      const len=v.len;part(vg,cyl(2.6,2.6,len,8),v.frag?'#c49a5a':'#6b4a1a',{p:[0,-len/2,0]});
       for(let k=.2;k<1;k+=.18)part(vg,geo('leaf',()=>new T3.SphereGeometry(7,8,6)),'#3aa34a',{p:[5,-len*k,0],s:[1.2,.5,.7],r:[0,0,.6],ol:false});
       part(vg,sph(5,10),'#6b4a1a',{p:[0,-len,0],ol:false});
       return vg});
@@ -2788,12 +2835,12 @@ function make3D(){
     for(const P of Object.values(POOLS)){P.i=0;for(const m of P.list)m.visible=false}
     const S=VS[V.s];
     // cipós balançando
-    S.v.forEach((v,i)=>{const a=vineAt(v,V.t);VJ.isl.vines[i].rotation.z=a.th});
+    S.v.forEach((v,i)=>{const a=vineAt(v,V.t),b=V.brk&&V.brk[i];VJ.isl.vines[i].visible=!(b&&b.g>0);VJ.isl.vines[i].rotation.z=a.th+(b&&b.h>35?Math.sin(V.t*.9)*.04:0)});
     // jacarés
     for(let i=0;i<S.p.length-1;i++){
-      const gx0=S.p[i][1],gx1=S.p[i+1][0],cx=(gx0+gx1)/2+Math.sin(V.t*.02+i)*((gx1-gx0)/2-60),open=Math.max(0,Math.sin(V.t*.07+i*2))*.6,dir=Math.cos(V.t*.02+i)>0?1:-1;
+      const {cx,open,dir,jy}=crocPos(S,i);
       if(!VJ.crocs[i]){VJ.crocs[i]=makeCroc();sc.add(VJ.crocs[i].g)}
-      const C=VJ.crocs[i],[X,Y]=WV(cx,WATER+6);C.g.visible=true;C.g.position.set(X,Y,20);C.f.rotation.y=dir>0?-.35:Math.PI+.35;C.jaw.rotation.z=open;C.g.position.y+=Math.sin(V.t*.05+i)*1.5}
+      const C=VJ.crocs[i],[X,Y]=WV(cx,WATER+6-jy);C.g.visible=true;C.g.position.set(X,Y,20);C.f.rotation.y=dir>0?-.35:Math.PI+.35;C.jaw.rotation.z=open;C.g.position.y+=Math.sin(V.t*.05+i)*1.5}
     for(let i=S.p.length-1;i<VJ.crocs.length;i++)VJ.crocs[i].g.visible=false;
     // cobras
     V.sn.forEach((s,i)=>{if(!VJ.snakes[i]){VJ.snakes[i]=makeSnake();sc.add(VJ.snakes[i].g)}const N=VJ.snakes[i],[X,Y]=WV(s.x,s.y+4);
